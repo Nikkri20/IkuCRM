@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ikucrm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ikucrm
+      POSTGRES_USER: ikucrm
+      POSTGRES_PASSWORD: ikucrm
+    ports:
+      - "5432:5432"
+    volumes:
+      - ikucrm-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ikucrm -d ikucrm"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ikucrm-postgres-data:
