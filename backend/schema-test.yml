@@ -1,0 +1,1365 @@
+openapi: 3.0.3
+info:
+  title: IkuCRM API
+  version: 0.1.0
+  description: Django REST API for IkuCRM workspace. Includes auth bootstrap, workspace
+    bootstrap, tasks, lawyers, documents/courts, account updates, and file uploads.
+paths:
+  /api/auth/bootstrap:
+    get:
+      operationId: api_auth_bootstrap_retrieve
+      summary: Auth bootstrap
+      tags:
+      - auth
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthBootstrap'
+              examples:
+                AuthBootstrap:
+                  value:
+                    demoEmail: demo@ikucrm.local
+                    demoPassword: demo123
+                    codeLength: 6
+                  summary: Auth bootstrap
+          description: ''
+  /api/auth/request-code:
+    post:
+      operationId: api_auth_request_code_create
+      summary: Request login code
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestLoginCode'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthStatus'
+          description: ''
+  /api/auth/verify-code:
+    post:
+      operationId: api_auth_verify_code_create
+      summary: Verify login code
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyLoginCode'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthStatus'
+          description: ''
+  /api/health/:
+    get:
+      operationId: api_health_retrieve
+      description: Primitive endpoint to verify that Django and DRF are running.
+      summary: Health check
+      tags:
+      - system
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheck'
+              examples:
+                HealthResponse:
+                  value:
+                    status: ok
+                    service: ikucrm-backend
+                    debug: true
+                  summary: Health response
+          description: ''
+  /api/workspace/account/update:
+    post:
+      operationId: api_workspace_account_update_create
+      summary: Update workspace account
+      tags:
+      - workspace-account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAccountRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/bootstrap:
+    get:
+      operationId: api_workspace_bootstrap_retrieve
+      description: Workspace payload from Django ORM for the frontend shell.
+      summary: Workspace bootstrap
+      tags:
+      - workspace
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceBootstrap'
+          description: ''
+  /api/workspace/clients/create:
+    post:
+      operationId: api_workspace_clients_create_create
+      summary: Create client
+      tags:
+      - workspace-clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClientRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/clients/delete:
+    post:
+      operationId: api_workspace_clients_delete_create
+      summary: Delete client
+      tags:
+      - workspace-clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteClientRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/clients/documents/delete:
+    post:
+      operationId: api_workspace_clients_documents_delete_create
+      summary: Remove client document
+      tags:
+      - workspace-documents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemoveClientDocumentRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/clients/documents/upload:
+    post:
+      operationId: api_workspace_clients_documents_upload_create
+      summary: Upload client document
+      tags:
+      - workspace-documents
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadClientDocumentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UploadClientDocumentRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/clients/lawyer/update:
+    post:
+      operationId: api_workspace_clients_lawyer_update_create
+      summary: Assign client lawyer
+      tags:
+      - workspace-clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateClientLawyerRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/clients/update:
+    post:
+      operationId: api_workspace_clients_update_create
+      summary: Update client profile
+      tags:
+      - workspace-clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateClientProfileRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/courts/create:
+    post:
+      operationId: api_workspace_courts_create_create
+      summary: Create pending region court
+      tags:
+      - workspace-courts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddRegionCourtRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/courts/delete:
+    post:
+      operationId: api_workspace_courts_delete_create
+      summary: Delete region court
+      tags:
+      - workspace-courts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteRegionCourtRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/courts/pending/delete:
+    post:
+      operationId: api_workspace_courts_pending_delete_create
+      summary: Remove pending court
+      tags:
+      - workspace-courts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemovePendingCourtRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/courts/pending/discard:
+    post:
+      operationId: api_workspace_courts_pending_discard_create
+      summary: Discard all pending courts
+      tags:
+      - workspace-courts
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/courts/update:
+    post:
+      operationId: api_workspace_courts_update_create
+      summary: Save region court
+      tags:
+      - workspace-courts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveRegionCourtRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/lawyers/create:
+    post:
+      operationId: api_workspace_lawyers_create_create
+      summary: Create lawyer
+      tags:
+      - workspace-lawyers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLawyerRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/lawyers/delete:
+    post:
+      operationId: api_workspace_lawyers_delete_create
+      summary: Delete lawyer
+      tags:
+      - workspace-lawyers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteLawyerRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/lawyers/regional-status:
+    post:
+      operationId: api_workspace_lawyers_regional_status_create
+      summary: Update lawyer regional status
+      tags:
+      - workspace-lawyers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLawyerRegionalStatusRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/lawyers/regions/toggle:
+    post:
+      operationId: api_workspace_lawyers_regions_toggle_create
+      summary: Toggle lawyer region
+      tags:
+      - workspace-lawyers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ToggleLawyerRegionRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/lawyers/subordinates/assign:
+    post:
+      operationId: api_workspace_lawyers_subordinates_assign_create
+      summary: Assign subordinate lawyer
+      tags:
+      - workspace-lawyers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignSubordinateLawyerRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/lawyers/subordinates/remove:
+    post:
+      operationId: api_workspace_lawyers_subordinates_remove_create
+      summary: Remove subordinate lawyer
+      tags:
+      - workspace-lawyers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemoveSubordinateLawyerRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/regions/documents/delete:
+    post:
+      operationId: api_workspace_regions_documents_delete_create
+      summary: Remove region document
+      tags:
+      - workspace-documents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemoveRegionDocumentRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/regions/documents/upload:
+    post:
+      operationId: api_workspace_regions_documents_upload_create
+      summary: Upload region document
+      tags:
+      - workspace-documents
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadRegionDocumentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UploadRegionDocumentRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/tasks/create:
+    post:
+      operationId: api_workspace_tasks_create_create
+      summary: Create client task
+      tags:
+      - workspace-tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClientTaskRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/tasks/delete:
+    post:
+      operationId: api_workspace_tasks_delete_create
+      summary: Delete client task
+      tags:
+      - workspace-tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteClientTaskRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+  /api/workspace/tasks/update:
+    post:
+      operationId: api_workspace_tasks_update_create
+      summary: Update client task
+      tags:
+      - workspace-tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateClientTaskRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceClientMutationPatch'
+          description: ''
+components:
+  schemas:
+    ActivityLogEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+        summary:
+          type: string
+        details:
+          type: string
+        actorName:
+          type: string
+        actorRole:
+          type: string
+        targetLawyerId:
+          type: string
+        targetClientId:
+          type: string
+        relatedLawyerIds:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+      required:
+      - actorName
+      - actorRole
+      - createdAt
+      - details
+      - id
+      - kind
+      - relatedLawyerIds
+      - summary
+      - targetClientId
+      - targetLawyerId
+    AddRegionCourtRequest:
+      type: object
+      properties:
+        regionIdent:
+          type: string
+        regionName:
+          type: string
+        newRegionLabel:
+          type: string
+        courtId:
+          type: string
+        newCourtLabel:
+          type: string
+      required:
+      - regionIdent
+    AssignSubordinateLawyerRequest:
+      type: object
+      properties:
+        managerLawyerId:
+          type: string
+        subordinateLawyerId:
+          type: string
+      required:
+      - managerLawyerId
+      - subordinateLawyerId
+    AuthBootstrap:
+      type: object
+      properties:
+        demoEmail:
+          type: string
+          format: email
+        demoPassword:
+          type: string
+        codeLength:
+          type: integer
+          maximum: 8
+          minimum: 4
+      required:
+      - codeLength
+      - demoEmail
+      - demoPassword
+    AuthStatus:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
+    ClientBootstrap:
+      type: object
+      properties:
+        id:
+          type: string
+        fullName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        regionName:
+          type: string
+        regionIdent:
+          type: string
+        city:
+          type: string
+        createdAt:
+          type: string
+        statusKey:
+          type: string
+      required:
+      - city
+      - createdAt
+      - email
+      - fullName
+      - id
+      - phone
+      - regionIdent
+      - regionName
+      - statusKey
+    ClientDocumentBucket:
+      type: object
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegionDocument'
+      required:
+      - documents
+    ClientProfile:
+      type: object
+      properties:
+        avatarUrl:
+          type: string
+        lawyerId:
+          type: string
+        telegram:
+          type: string
+        vk:
+          type: string
+      required:
+      - avatarUrl
+      - lawyerId
+      - telegram
+      - vk
+    ClientStatus:
+      type: object
+      properties:
+        label:
+          type: string
+        tone:
+          type: string
+      required:
+      - label
+      - tone
+    ClientTask:
+      type: object
+      properties:
+        id:
+          type: string
+        clientId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        dueDate:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskAttachment'
+      required:
+      - attachments
+      - clientId
+      - createdAt
+      - description
+      - dueDate
+      - id
+      - title
+      - updatedAt
+    ClientTaskDraft:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          default: ''
+        dueDate:
+          type: string
+          format: date
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskAttachment'
+      required:
+      - dueDate
+      - title
+    CreateClientDraft:
+      type: object
+      properties:
+        fullName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        city:
+          type: string
+        telegram:
+          type: string
+        vk:
+          type: string
+        statusKey:
+          allOf:
+          - $ref: '#/components/schemas/StatusKeyEnum'
+          default: newDeal
+        lawyerId:
+          type: string
+        regionIdent:
+          type: string
+        regionName:
+          type: string
+    CreateClientRequest:
+      type: object
+      properties:
+        draft:
+          $ref: '#/components/schemas/CreateClientDraft'
+        avatarUrl:
+          type: string
+        documents:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - draft
+    CreateClientTaskRequest:
+      type: object
+      properties:
+        clientId:
+          type: string
+        draft:
+          $ref: '#/components/schemas/ClientTaskDraft'
+        taskId:
+          type: string
+      required:
+      - clientId
+      - draft
+    CreateLawyerDraft:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        isRegional:
+          type: boolean
+          default: false
+        regionIdents:
+          type: array
+          items:
+            type: string
+      required:
+      - email
+      - fullName
+    CreateLawyerRequest:
+      type: object
+      properties:
+        draft:
+          $ref: '#/components/schemas/CreateLawyerDraft'
+        avatarUrl:
+          type: string
+        lawyerId:
+          type: string
+      required:
+      - draft
+    DeleteClientRequest:
+      type: object
+      properties:
+        clientId:
+          type: string
+      required:
+      - clientId
+    DeleteClientTaskRequest:
+      type: object
+      properties:
+        taskId:
+          type: string
+      required:
+      - taskId
+    DeleteLawyerRequest:
+      type: object
+      properties:
+        lawyerId:
+          type: string
+      required:
+      - lawyerId
+    DeleteRegionCourtRequest:
+      type: object
+      properties:
+        regionIdent:
+          type: string
+        courtId:
+          type: string
+      required:
+      - courtId
+      - regionIdent
+    HealthCheck:
+      type: object
+      properties:
+        status:
+          type: string
+        service:
+          type: string
+        debug:
+          type: boolean
+      required:
+      - debug
+      - service
+      - status
+    LawyerBootstrap:
+      type: object
+      properties:
+        id:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        avatarUrl:
+          type: string
+        isRegional:
+          type: boolean
+        regionIdents:
+          type: array
+          items:
+            type: string
+        subordinateIds:
+          type: array
+          items:
+            type: string
+      required:
+      - avatarUrl
+      - email
+      - fullName
+      - id
+      - isRegional
+      - regionIdents
+      - subordinateIds
+    RegionCourt:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        tone:
+          type: string
+        note:
+          type: string
+        sourceUrl:
+          type: string
+        isPendingCreate:
+          type: boolean
+          default: false
+      required:
+      - address
+      - id
+      - name
+      - note
+      - sourceUrl
+      - tone
+    RegionCourtBucket:
+      type: object
+      properties:
+        regionName:
+          type: string
+        courts:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegionCourt'
+      required:
+      - courts
+      - regionName
+    RegionDocument:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        updatedAt:
+          type: string
+        sizeLabel:
+          type: string
+        sourceUrl:
+          type: string
+      required:
+      - category
+      - id
+      - name
+      - updatedAt
+    RegionDocumentBucket:
+      type: object
+      properties:
+        regionName:
+          type: string
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegionDocument'
+      required:
+      - documents
+      - regionName
+    RemoveClientDocumentRequest:
+      type: object
+      properties:
+        clientId:
+          type: string
+        documentId:
+          type: string
+        isUploaded:
+          type: boolean
+          default: false
+      required:
+      - clientId
+      - documentId
+    RemovePendingCourtRequest:
+      type: object
+      properties:
+        courtId:
+          type: string
+      required:
+      - courtId
+    RemoveRegionDocumentRequest:
+      type: object
+      properties:
+        regionIdent:
+          type: string
+        documentId:
+          type: string
+        isUploaded:
+          type: boolean
+          default: false
+      required:
+      - documentId
+      - regionIdent
+    RemoveSubordinateLawyerRequest:
+      type: object
+      properties:
+        managerLawyerId:
+          type: string
+        subordinateLawyerId:
+          type: string
+      required:
+      - managerLawyerId
+      - subordinateLawyerId
+    RequestLoginCode:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 1
+      required:
+      - email
+      - password
+    SaveRegionCourtRequest:
+      type: object
+      properties:
+        regionIdent:
+          type: string
+        courtId:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+          default: ''
+        note:
+          type: string
+          default: ''
+      required:
+      - courtId
+      - regionIdent
+    StatusKeyEnum:
+      enum:
+      - newDeal
+      - collectingDocs
+      - preparingForCourt
+      - completed
+      type: string
+      description: |-
+        * `newDeal` - newDeal
+        * `collectingDocs` - collectingDocs
+        * `preparingForCourt` - preparingForCourt
+        * `completed` - completed
+    TaskAttachment:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        updatedAt:
+          type: string
+        sizeLabel:
+          type: string
+        sourceUrl:
+          type: string
+      required:
+      - category
+      - id
+      - name
+      - updatedAt
+    ToggleLawyerRegionRequest:
+      type: object
+      properties:
+        lawyerId:
+          type: string
+        regionIdent:
+          type: string
+      required:
+      - lawyerId
+      - regionIdent
+    UpdateAccountRequest:
+      type: object
+      properties:
+        avatarUrl:
+          type: string
+    UpdateClientLawyerRequest:
+      type: object
+      properties:
+        clientId:
+          type: string
+        lawyerId:
+          type: string
+      required:
+      - clientId
+    UpdateClientProfileDraft:
+      type: object
+      properties:
+        fullName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        city:
+          type: string
+        telegram:
+          type: string
+        vk:
+          type: string
+        statusKey:
+          allOf:
+          - $ref: '#/components/schemas/StatusKeyEnum'
+          default: newDeal
+    UpdateClientProfileRequest:
+      type: object
+      properties:
+        clientId:
+          type: string
+        draft:
+          $ref: '#/components/schemas/UpdateClientProfileDraft'
+        avatarUrl:
+          type: string
+      required:
+      - clientId
+      - draft
+    UpdateClientTaskRequest:
+      type: object
+      properties:
+        taskId:
+          type: string
+        clientId:
+          type: string
+        draft:
+          $ref: '#/components/schemas/ClientTaskDraft'
+      required:
+      - clientId
+      - draft
+      - taskId
+    UpdateLawyerRegionalStatusRequest:
+      type: object
+      properties:
+        lawyerId:
+          type: string
+        isRegional:
+          type: boolean
+      required:
+      - isRegional
+      - lawyerId
+    UploadClientDocumentRequest:
+      type: object
+      properties:
+        clientId:
+          type: string
+        file:
+          type: string
+          format: uri
+        category:
+          type: string
+          default: ''
+        temporaryDocumentId:
+          type: string
+          default: ''
+      required:
+      - clientId
+      - file
+    UploadRegionDocumentRequest:
+      type: object
+      properties:
+        regionIdent:
+          type: string
+        file:
+          type: string
+          format: uri
+        category:
+          type: string
+          default: ''
+        temporaryDocumentId:
+          type: string
+          default: ''
+      required:
+      - file
+      - regionIdent
+    VerifyLoginCode:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        code:
+          type: string
+          pattern: ^\d{6}$
+      required:
+      - code
+      - email
+    WorkspaceAccount:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+        email:
+          type: string
+          format: email
+        avatarUrl:
+          type: string
+        assignedRegionIdent:
+          type: string
+        assignedRegionName:
+          type: string
+      required:
+      - assignedRegionIdent
+      - assignedRegionName
+      - avatarUrl
+      - email
+      - name
+      - role
+    WorkspaceBootstrap:
+      type: object
+      properties:
+        account:
+          $ref: '#/components/schemas/WorkspaceAccount'
+        workspace:
+          $ref: '#/components/schemas/WorkspaceShell'
+        clientStatuses:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ClientStatus'
+        lawyers:
+          type: array
+          items:
+            $ref: '#/components/schemas/LawyerBootstrap'
+        clients:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientBootstrap'
+        regionCourtDirectory:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/RegionCourtBucket'
+        regionDocumentDirectory:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/RegionDocumentBucket'
+        clientProfileDirectory:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ClientProfile'
+        clientDocumentDirectory:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ClientDocumentBucket'
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientTask'
+        activityLog:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityLogEntry'
+      required:
+      - account
+      - activityLog
+      - clientDocumentDirectory
+      - clientProfileDirectory
+      - clientStatuses
+      - clients
+      - lawyers
+      - regionCourtDirectory
+      - regionDocumentDirectory
+      - tasks
+      - workspace
+    WorkspaceClientMutationPatch:
+      type: object
+      properties:
+        account:
+          $ref: '#/components/schemas/WorkspaceAccount'
+        lawyers:
+          type: array
+          items:
+            $ref: '#/components/schemas/LawyerBootstrap'
+        regionCourtDirectory:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/RegionCourtBucket'
+        regionDocumentDirectory:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/RegionDocumentBucket'
+        clients:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientBootstrap'
+        clientProfileDirectory:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ClientProfile'
+        clientDocumentDirectory:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ClientDocumentBucket'
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientTask'
+        activityLog:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityLogEntry'
+        uploadedRegionDocuments:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              additionalProperties: {}
+        uploadedClientDocuments:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              additionalProperties: {}
+        createdClientId:
+          type: string
+        createdTaskId:
+          type: string
+        createdLawyerId:
+          type: string
+        createdCourtId:
+          type: string
+        removedPendingCourt:
+          type: boolean
+        isLawyersBoardOrderDirty:
+          type: boolean
+    WorkspaceShell:
+      type: object
+      properties:
+        clients:
+          $ref: '#/components/schemas/WorkspaceTabContent'
+        lawyers:
+          $ref: '#/components/schemas/WorkspaceTabContent'
+      required:
+      - clients
+      - lawyers
+    WorkspaceTabContent:
+      type: object
+      properties:
+        title:
+          type: string
+        text:
+          type: string
+      required:
+      - text
+      - title
+tags:
+- name: workspace
+  description: Workspace bootstrap and shared shell data.
+- name: workspace-account
+  description: Account settings and profile updates.
+- name: workspace-clients
+  description: Client creation, profile updates, and assignments.
+- name: workspace-documents
+  description: Client and region document upload/removal flows.
+- name: workspace-courts
+  description: Region court directory management.
+- name: workspace-lawyers
+  description: Lawyers board mutations and hierarchy management.
+- name: workspace-tasks
+  description: Client task CRUD and organizer data.
