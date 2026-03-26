@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f1724" />
+    <title>IkuCRM</title>
+    <script>
+      (function () {
+        const theme = localStorage.getItem("ikucrm-theme") || "light";
+        document.documentElement.classList.toggle("theme-dark", theme === "dark");
+      })();
+    </script>
+  <link rel="icon" type="image/svg+xml" href="../assets/branding/favicon.svg?v=20260504-02" />
+  <link rel="shortcut icon" type="image/svg+xml" href="../assets/branding/favicon.svg?v=20260504-02" />
+  <link rel="apple-touch-icon" href="../assets/branding/favicon.svg?v=20260504-02" />
+  <link rel="manifest" href="../assets/branding/site.webmanifest?v=20260504-02" />
+  <link rel="stylesheet" href="../assets/styles/app.css?v=20260504-01" />
+  <script type="module" src="../assets/entries/clients-entry.js?v=20260504-01"></script>
+  </head>
+  <body
+    class="hello-body"
+    data-page="clients"
+    x-data="workspacePage()"
+    x-init="init()"
+    :class="{ 'modal-open': isAccountOpen || createClientStore.isCreateClientOpen || isInviteLawyerOpen || tasksStore.isClientTaskModalOpen || isActivityHistoryOpen || !!activeLawyerDetails }"
+    @keydown.escape.window="if (isActivityHistoryOpen) { closeActivityHistory() } else if (activeLawyerDetails) { closeLawyerDetails() } else if (tasksStore.isClientTaskModalOpen) { closeClientTaskModal() } else if (isInviteLawyerOpen) { closeInviteLawyerModal() } else if (createClientStore.isCreateClientOpen) { closeCreateClientModal() } else { closeAccount() }"
+  >
+    <aside class="sidebar" aria-label="Навигация CRM">
+      <div class="sidebar__inner">
+        <div class="sidebar__brand" aria-label="CRM">
+          <svg class="sidebar__brand-icon" viewBox="0 0 59 59" aria-hidden="true">
+            <circle cx="17.464" cy="13.216" r="3.54" fill="currentColor"></circle>
+            <circle cx="44.368" cy="14.868" r="3.54" fill="currentColor"></circle>
+            <rect x="26.196" y="24.308" width="2.832" height="2.832" fill="currentColor"></rect>
+            <rect x="29.972" y="24.308" width="2.832" height="2.832" fill="currentColor"></rect>
+            <rect x="26.196" y="28.084" width="2.832" height="2.832" fill="currentColor"></rect>
+            <rect x="29.972" y="28.084" width="2.832" height="2.832" fill="currentColor"></rect>
+            <path d="M2.006 48.0261C23.5736 38.4392 35.5717 38.0504 56.758 48.026C35.5712 41.917 23.5745 42.1849 2.006 48.0261Z" fill="currentColor" stroke="currentColor" stroke-width="0.236"></path>
+            <path d="M18.172 42.244L12.39 43.896L15.458 25.016L8.968 29.264L12.39 21.358L27.14 13.216L28.91 14.868L19.234 22.774L18.172 42.244Z" fill="currentColor" stroke="currentColor" stroke-width="0.236"></path>
+            <path d="M41.182 42.244L46.964 43.896L43.896 25.016L50.386 29.264L46.964 21.358L32.214 13.216L30.444 14.868L40.12 22.774L41.182 42.244Z" fill="currentColor" stroke="currentColor" stroke-width="0.236"></path>
+          </svg>
+        </div>
+
+        <nav class="sidebar__nav">
+          <template x-for="navItem in navigationItems" :key="navItem.tab">
+            <button
+              type="button"
+              class="sidebar__item"
+              :data-tab-button="navItem.tab"
+              :aria-label="navItem.label"
+              :title="navItem.label"
+              :class="{ 'sidebar__item--active': navigationTab === navItem.tab }"
+              @click="activateSidebarTab(navItem.tab)"
+            >
+              <span class="sidebar__icon-wrap">
+                <img :src="navItem.icon" alt="" class="sidebar__icon" />
+              </span>
+              <span class="sidebar__label" x-text="navItem.label"></span>
+            </button>
+          </template>
+        </nav>
+
+        <section class="account-dock" aria-label="Аккаунт">
+          <button
+            type="button"
+            class="account-panel-trigger"
+            aria-haspopup="dialog"
+            aria-controls="account-modal"
+            :aria-expanded="isAccountOpen.toString()"
+            @click="openAccount()"
+          >
+            <span class="account-avatar-shell" aria-hidden="true">
+              <span class="account-avatar">
+                <img x-show="account.avatarUrl" x-cloak :src="account.avatarUrl" alt="" class="account-avatar__image" />
+                <span x-show="!account.avatarUrl" x-text="account.name.charAt(0)"></span>
+              </span>
+            </span>
+            <span class="account-panel-meta">
+              <strong :title="account.name" x-text="getAccountDisplayName(account.name)"></strong>
+              <span :title="getAccountDisplayRole(account.role)" x-text="getAccountDisplayRole(account.role)"></span>
+            </span>
+          </button>
+        </section>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <section class="workspace__panel" :class="{ 'workspace__panel--clients': currentTab === 'organizer' || currentTab === 'clients' || currentTab === 'lawyers' }">
+        <div data-iku-view-slot="organizer"></div>
+        <div data-iku-view-slot="clients"></div>
+        <div data-iku-view-slot="lawyers"></div>
+      </section>
+    </main>
+
+    <div data-iku-view-slot="workspace-modals"></div>
+    <div data-iku-view-slot="clients-modals"></div>
+    <div data-iku-view-slot="lawyers-modals"></div>
+    <div data-iku-view-slot="shell-modals"></div>
+    <div data-iku-view-slot="activity-history-modal"></div>
+  </body>
+</html>
+

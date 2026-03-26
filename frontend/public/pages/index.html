@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f1724" />
+    <title>IkuCRM | Вход</title>
+    <script>
+      (function () {
+        const theme = localStorage.getItem("ikucrm-theme") || "light";
+        document.documentElement.classList.toggle("theme-dark", theme === "dark");
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="../assets/branding/favicon.svg?v=20260504-02" />
+    <link rel="shortcut icon" type="image/svg+xml" href="../assets/branding/favicon.svg?v=20260504-02" />
+    <link rel="apple-touch-icon" href="../assets/branding/favicon.svg?v=20260504-02" />
+    <link rel="manifest" href="../assets/branding/site.webmanifest?v=20260504-02" />
+    <link rel="stylesheet" href="../assets/styles/app.css?v=20260504-01" />
+    <script type="module" src="../assets/entries/index-entry.js?v=20260504-01"></script>
+  </head>
+  <body class="auth-body" x-data="authPage()" x-init="init()">
+    <main class="auth-shell">
+      <section class="auth-card">
+        <div class="auth-card__header">
+          <svg class="auth-card__logo" viewBox="0 0 59 59" aria-hidden="true">
+            <circle cx="17.464" cy="13.216" r="3.54" fill="currentColor"></circle>
+            <circle cx="44.368" cy="14.868" r="3.54" fill="currentColor"></circle>
+            <rect x="26.196" y="24.308" width="2.832" height="2.832" fill="currentColor"></rect>
+            <rect x="29.972" y="24.308" width="2.832" height="2.832" fill="currentColor"></rect>
+            <rect x="26.196" y="28.084" width="2.832" height="2.832" fill="currentColor"></rect>
+            <rect x="29.972" y="28.084" width="2.832" height="2.832" fill="currentColor"></rect>
+            <path d="M2.006 48.0261C23.5736 38.4392 35.5717 38.0504 56.758 48.026C35.5712 41.917 23.5745 42.1849 2.006 48.0261Z" fill="currentColor" stroke="currentColor" stroke-width="0.236"></path>
+            <path d="M18.172 42.244L12.39 43.896L15.458 25.016L8.968 29.264L12.39 21.358L27.14 13.216L28.91 14.868L19.234 22.774L18.172 42.244Z" fill="currentColor" stroke="currentColor" stroke-width="0.236"></path>
+            <path d="M41.182 42.244L46.964 43.896L43.896 25.016L50.386 29.264L46.964 21.358L32.214 13.216L30.444 14.868L40.12 22.774L41.182 42.244Z" fill="currentColor" stroke="currentColor" stroke-width="0.236"></path>
+          </svg>
+          <h2>Вход</h2>
+        </div>
+
+        <div class="ui-notice ui-notice--error" x-show="submitError" x-cloak>
+          <span x-text="submitError"></span>
+        </div>
+
+        <form class="auth-form" @submit.prevent="submit()">
+          <div class="form-field">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              class="ui-input"
+              placeholder="Введите email"
+              autocomplete="email"
+              maxlength="120"
+              x-model.trim="email"
+              @input="clearSubmitError()"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="password">Пароль</label>
+            <input
+              id="password"
+              type="password"
+              class="ui-input"
+              placeholder="Введите пароль"
+              autocomplete="current-password"
+              maxlength="128"
+              x-model.trim="password"
+              @input="clearSubmitError()"
+            />
+          </div>
+
+          <section class="code-panel" x-show="isCodeStep" x-transition.opacity.duration.200ms x-cloak>
+            <p class="code-panel__title">Код из почты</p>
+            <div class="code-grid" aria-label="Код подтверждения">
+              <template x-for="(digit, index) in code" :key="index">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="1"
+                  class="code-cell"
+                  data-code-cell
+                  x-model="code[index]"
+                  @input="onCodeInput(index, $event)"
+                  @paste="onCodePaste(index, $event)"
+                  @keydown="onCodeKeydown(index, $event)"
+                />
+              </template>
+            </div>
+          </section>
+
+          <button type="submit" class="ui-button ui-button--primary ui-button--wide auth-submit" :disabled="!canSubmit">
+            <span x-show="!isSubmitting" x-text="isCodeStep ? 'Подтвердить код' : 'Войти'"></span>
+            <span x-show="isSubmitting" x-cloak>Проверяем...</span>
+          </button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
