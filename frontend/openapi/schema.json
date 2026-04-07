@@ -1,0 +1,397 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "IkuCRM Frontend Workspace API",
+    "version": "0.1.0"
+  },
+  "servers": [
+    { "url": "/api" }
+  ],
+  "paths": {
+    "/auth/bootstrap": {
+      "get": {
+        "operationId": "getAuthBootstrap",
+        "responses": {
+          "200": {
+            "description": "Auth bootstrap payload",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthBootstrapResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/request-code": {
+      "post": {
+        "operationId": "requestLoginCode",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string" },
+                  "password": { "type": "string" }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request accepted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GenericOkResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/verify-code": {
+      "post": {
+        "operationId": "verifyLoginCode",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "code"],
+                "properties": {
+                  "email": { "type": "string" },
+                  "code": { "type": "string" }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verification accepted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GenericOkResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspace/bootstrap": {
+      "get": {
+        "operationId": "getWorkspaceBootstrap",
+        "responses": {
+          "200": {
+            "description": "Workspace bootstrap payload",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WorkspaceBootstrapResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workspace/account/update": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/clients/create": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/clients/update": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/clients/delete": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/clients/documents/delete": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/regions/documents/delete": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/courts/pending/discard": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/courts/pending/delete": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/courts/update": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/courts/delete": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/courts/create": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/lawyers/create": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/lawyers/delete": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/lawyers/regional-status": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/lawyers/regions/toggle": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/lawyers/subordinates/assign": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/lawyers/subordinates/remove": { "$ref": "#/components/pathItems/WorkspaceMutationPost" },
+    "/workspace/clients/lawyer/update": { "$ref": "#/components/pathItems/WorkspaceMutationPost" }
+  },
+  "components": {
+    "pathItems": {
+      "WorkspaceMutationPost": {
+        "post": {
+          "requestBody": {
+            "required": false,
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WorkspaceMutationRequest" }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Workspace patch",
+              "content": {
+                "application/json": {
+                  "schema": { "$ref": "#/components/schemas/WorkspaceMutationPatch" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "GenericOkResponse": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "AuthBootstrapResponse": {
+        "type": "object",
+        "required": ["demoEmail", "demoPassword", "codeLength"],
+        "properties": {
+          "demoEmail": { "type": "string" },
+          "demoPassword": { "type": "string" },
+          "codeLength": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": false
+      },
+      "AccountDto": {
+        "type": "object",
+        "required": ["name", "role", "email", "avatarUrl", "assignedRegionIdent", "assignedRegionName"],
+        "properties": {
+          "name": { "type": "string" },
+          "role": { "type": "string" },
+          "email": { "type": "string" },
+          "avatarUrl": { "type": "string" },
+          "assignedRegionIdent": { "type": "string" },
+          "assignedRegionName": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "StatusDefinitionDto": {
+        "type": "object",
+        "required": ["label", "tone"],
+        "properties": {
+          "label": { "type": "string" },
+          "tone": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "ClientDto": {
+        "type": "object",
+        "required": ["id", "fullName", "phone", "email", "regionName", "regionIdent", "city", "createdAt", "statusKey"],
+        "properties": {
+          "id": { "type": "string" },
+          "fullName": { "type": "string" },
+          "phone": { "type": "string" },
+          "email": { "type": "string" },
+          "regionName": { "type": "string" },
+          "regionIdent": { "type": "string" },
+          "city": { "type": "string" },
+          "createdAt": { "type": "string" },
+          "statusKey": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "LawyerDto": {
+        "type": "object",
+        "required": ["id", "fullName", "email", "avatarUrl", "isRegional", "regionIdents", "subordinateIds"],
+        "properties": {
+          "id": { "type": "string" },
+          "fullName": { "type": "string" },
+          "email": { "type": "string" },
+          "avatarUrl": { "type": "string" },
+          "invitePending": { "type": "boolean" },
+          "isRegional": { "type": "boolean" },
+          "regionIdents": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "subordinateIds": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ClientProfileEntryDto": {
+        "type": "object",
+        "required": ["avatarUrl", "telegram", "vk", "lawyerId"],
+        "properties": {
+          "avatarUrl": { "type": "string" },
+          "telegram": { "type": "string" },
+          "vk": { "type": "string" },
+          "lawyerId": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "RegionCourtDto": {
+        "type": "object",
+        "required": ["id", "name", "address", "note", "sourceUrl"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "address": { "type": "string" },
+          "note": { "type": "string" },
+          "sourceUrl": { "type": "string" },
+          "isPendingCreate": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "RegionCourtDirectoryEntryDto": {
+        "type": "object",
+        "required": ["regionName", "courts"],
+        "properties": {
+          "regionName": { "type": "string" },
+          "courts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RegionCourtDto" }
+          }
+        },
+        "additionalProperties": false
+      },
+      "DocumentDto": {
+        "type": "object",
+        "required": ["id", "name", "category", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "category": { "type": "string" },
+          "updatedAt": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "UploadedDocumentDto": {
+        "type": "object",
+        "required": ["id", "name", "category", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "category": { "type": "string" },
+          "updatedAt": { "type": "string" },
+          "sizeLabel": { "type": "string" },
+          "isUploading": { "type": "boolean" },
+          "isUploadComplete": { "type": "boolean" },
+          "uploadProgress": { "type": "number" }
+        },
+        "additionalProperties": true
+      },
+      "WorkspaceBootstrapResponse": {
+        "type": "object",
+        "required": ["account", "workspace", "clientStatuses", "lawyers", "regionCourtDirectory", "regionDocumentDirectory", "clientProfileDirectory", "clientDocumentDirectory", "clients"],
+        "properties": {
+          "account": { "$ref": "#/components/schemas/AccountDto" },
+          "workspace": { "type": "object", "additionalProperties": true },
+          "clientStatuses": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/StatusDefinitionDto" }
+          },
+          "lawyers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LawyerDto" }
+          },
+          "regionCourtDirectory": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/RegionCourtDirectoryEntryDto" }
+          },
+          "regionDocumentDirectory": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/DocumentDto" }
+            }
+          },
+          "clientProfileDirectory": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/ClientProfileEntryDto" }
+          },
+          "clientDocumentDirectory": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/DocumentDto" }
+            }
+          },
+          "clients": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ClientDto" }
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkspaceMutationPatch": {
+        "type": "object",
+        "properties": {
+          "account": { "$ref": "#/components/schemas/AccountDto" },
+          "workspace": { "type": "object", "additionalProperties": true },
+          "clientStatuses": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/StatusDefinitionDto" }
+          },
+          "lawyers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LawyerDto" }
+          },
+          "regionCourtDirectory": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/RegionCourtDirectoryEntryDto" }
+          },
+          "regionDocumentDirectory": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/DocumentDto" }
+            }
+          },
+          "clientProfileDirectory": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/ClientProfileEntryDto" }
+          },
+          "clientDocumentDirectory": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/DocumentDto" }
+            }
+          },
+          "clients": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ClientDto" }
+          },
+          "uploadedRegionDocuments": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/UploadedDocumentDto" }
+            }
+          },
+          "uploadedClientDocuments": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/UploadedDocumentDto" }
+            }
+          },
+          "createdClientId": { "type": "string" },
+          "createdLawyerId": { "type": "string" },
+          "createdCourtId": { "type": "string" },
+          "removedPendingCourt": { "type": "boolean" },
+          "isLawyersBoardOrderDirty": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "WorkspaceMutationRequest": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    }
+  }
+}
