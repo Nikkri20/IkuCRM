@@ -1,0 +1,9 @@
+<div class="flex max-w-sm flex-col items-center gap-2">
+  <strong class="text-base font-black text-ink" x-text="typeof emptyStateTitle !== 'undefined' ? emptyStateTitle : ''"></strong>
+  <span
+    class="text-sm font-semibold leading-6 text-ink-muted"
+    x-show="typeof emptyStateDescription !== 'undefined' && emptyStateDescription"
+    x-cloak
+    x-text="typeof emptyStateDescription !== 'undefined' ? emptyStateDescription : ''"
+  ></span>
+</div>

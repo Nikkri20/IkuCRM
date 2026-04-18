@@ -1,0 +1,18 @@
+<template x-for="regionName in lawyerRegionNames.slice(0, lawyerRegionLimit)" :key="regionName">
+  <span
+    class="inline-flex min-h-8 items-center rounded-full border border-brand/20 bg-brand/10 px-3 py-1 text-xs font-black text-brand"
+    x-text="regionName"
+  ></span>
+</template>
+<span
+  class="inline-flex min-h-8 items-center rounded-full border border-line bg-panel px-3 py-1 text-xs font-black text-ink-muted"
+  x-show="lawyerRegionShowOverflow && lawyerRegionNames.length > lawyerRegionLimit"
+  x-cloak
+  x-text="`+${lawyerRegionNames.length - lawyerRegionLimit}`"
+></span>
+<span
+  :class="lawyerRegionEmptyClass || 'inline-flex min-h-8 items-center rounded-full border border-dashed border-line bg-canvas/40 px-3 py-1 text-xs font-bold text-ink-muted'"
+  x-show="!lawyerRegionNames.length"
+  x-cloak
+  x-text="lawyerRegionEmptyLabel || 'Не выбраны'"
+></span>

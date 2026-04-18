@@ -1,0 +1,44 @@
+<div class="activity-history-backdrop ui-modal-backdrop" x-show="isActivityHistoryOpen && !isAccountOpen" x-cloak x-transition.opacity @click.self="closeActivityHistory()">
+  <section class="activity-history-modal ui-modal-shell" role="dialog" aria-modal="true" aria-labelledby="activity-history-title">
+    <button
+      type="button"
+      class="account-modal__close"
+      aria-label="Закрыть историю действий"
+      title="Закрыть историю действий"
+      @click="closeActivityHistory()"
+    >&times;</button>
+
+    <div class="activity-history-modal__header ui-modal-header">
+      <div>
+        <p class="account-modal__eyebrow">История</p>
+        <h2 id="activity-history-title" x-text="typeof activityHistoryTitle !== 'undefined' ? activityHistoryTitle : 'История действий'"></h2>
+        <span
+          class="activity-history-modal__subtitle"
+          x-show="typeof activityHistorySubtitle !== 'undefined' && activityHistorySubtitle"
+          x-cloak
+          x-text="typeof activityHistorySubtitle !== 'undefined' ? activityHistorySubtitle : ''"
+        ></span>
+      </div>
+    </div>
+
+    <div class="activity-history-modal__content">
+      <div class="activity-history-modal__list" x-show="(typeof activityHistoryEntries !== 'undefined' ? activityHistoryEntries : []).length" x-cloak>
+        <template x-for="entry in (typeof activityHistoryEntries !== 'undefined' ? activityHistoryEntries : [])" :key="entry.id">
+          <article class="activity-history-modal__item">
+            <div class="activity-history-modal__topline">
+              <strong x-text="entry.summary"></strong>
+              <span x-text="entry.fullTimeLabel"></span>
+            </div>
+            <p x-text="entry.details"></p>
+            <small x-text="entry.actorLabel || 'Система'"></small>
+          </article>
+        </template>
+      </div>
+
+      <div class="activity-history-modal__empty" x-show="!(typeof activityHistoryEntries !== 'undefined' ? activityHistoryEntries : []).length" x-cloak>
+        <strong>Пока без записанных действий</strong>
+        <span>Когда появятся новые операции по профилю или юристу, они будут собираться здесь.</span>
+      </div>
+    </div>
+  </section>
+</div>

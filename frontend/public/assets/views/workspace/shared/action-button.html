@@ -1,0 +1,18 @@
+<button
+  type="button"
+  class="ui-action-button ui-action-button--add inline-flex min-h-11 min-w-11 items-center justify-center rounded-2xl border border-line bg-panel px-4 text-sm font-black text-ink shadow-sm transition hover:-translate-y-0.5 hover:border-brand/40 hover:bg-brand/10 hover:text-ink focus:outline-none focus:ring-4 focus:ring-brand/15 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+  :class="typeof actionButtonClass !== 'undefined' ? (actionButtonClass || '') : ''"
+  :disabled="typeof actionButtonDisabled !== 'undefined' ? !!actionButtonDisabled : false"
+  :aria-label="typeof actionButtonLabel !== 'undefined' ? actionButtonLabel : 'Действие'"
+  :title="typeof actionButtonTitle !== 'undefined' ? (actionButtonTitle || (typeof actionButtonLabel !== 'undefined' ? actionButtonLabel : 'Действие')) : (typeof actionButtonLabel !== 'undefined' ? actionButtonLabel : 'Действие')"
+  x-bind:data-testid="typeof actionButtonTestId !== 'undefined' ? actionButtonTestId : null"
+  x-bind:data-strip-title="typeof actionButtonStripTitle !== 'undefined' && actionButtonStripTitle ? '' : null"
+  @click="typeof handleActionButtonClick === 'function' && handleActionButtonClick()"
+>
+  <span
+    class="ui-action-button__glyph text-[1.35rem] leading-none"
+    :class="typeof actionButtonGlyphClass !== 'undefined' ? (actionButtonGlyphClass || '') : ''"
+    aria-hidden="true"
+    x-text="typeof actionButtonGlyph !== 'undefined' ? (actionButtonGlyph || '+') : '+'"
+  ></span>
+</button>

@@ -1,0 +1,9 @@
+<template x-for="stat in getLawyerStatItems(lawyerStatsSource)" :key="stat.key">
+  <article
+    class="inline-flex min-w-0 flex-col items-center justify-center rounded-xl border border-line bg-panel px-3 py-2 text-center transition hover:border-brand/30 hover:bg-brand/5"
+    :class="lawyerStatArticleClass || ''"
+  >
+    <strong class="text-base font-black leading-none text-ink" x-text="stat.value"></strong>
+    <span class="mt-1 text-[0.65rem] font-black uppercase tracking-label text-ink-muted" x-text="stat.label"></span>
+  </article>
+</template>

@@ -1,0 +1,135 @@
+<div
+  class="account-modal-backdrop ui-modal-backdrop"
+  :class="{ 'account-modal-backdrop--instant': isAccountClosing }"
+  x-show="isAccountOpen"
+  x-cloak
+  x-transition.opacity
+>
+  <section class="account-modal ui-modal-shell" id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <button type="button" class="account-modal__close" aria-label="Закрыть" title="Закрыть" @click="closeAccount()">&times;</button>
+
+    <button
+      type="button"
+      class="modal-history-button modal-history-button--account"
+      :class="{ 'modal-history-button--active': isActivityHistoryOpen }"
+      aria-label="История действий"
+      title="История действий"
+      :aria-pressed="isActivityHistoryOpen.toString()"
+      @click="isActivityHistoryOpen ? closeActivityHistory() : openAccountActivityHistory()"
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 3v5h5"/>
+        <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
+        <path d="M12 7v5l4 2"/>
+      </svg>
+    </button>
+
+    <div class="account-modal__header">
+      <p class="account-modal__eyebrow">Аккаунт</p>
+      <div class="account-modal__avatar-stack">
+        <label class="account-avatar account-avatar--large account-avatar-upload" aria-label="Загрузить фото" title="Загрузить фото">
+          <input type="file" accept="image/*" hidden @change="uploadAvatar($event)" />
+          <img x-show="avatarDraft" x-cloak :src="avatarDraft" alt="" class="account-avatar__image" />
+          <span x-show="!avatarDraft" x-text="((typeof account !== 'undefined' ? account?.name : '') || '').charAt(0)"></span>
+          <span class="account-avatar-upload__overlay" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </span>
+        </label>
+        <button
+          type="button"
+          class="account-avatar-clear"
+          x-show="avatarDraft"
+          x-cloak
+          aria-label="Убрать фото"
+          title="Убрать фото"
+          @click="confirm('Удалить фото профиля?') && clearAvatar()"
+        ></button>
+      </div>
+    </div>
+
+    <div class="account-modal__fields">
+      <div class="form-field">
+        <span>Имя</span>
+        <div class="account-readonly" x-text="typeof account !== 'undefined' ? (account?.name || '') : ''"></div>
+      </div>
+      <div class="form-field">
+        <span>Email</span>
+        <div class="account-readonly" x-text="typeof account !== 'undefined' ? (account?.email || '') : ''"></div>
+      </div>
+      <div class="form-field">
+        <span>Должность</span>
+        <div class="account-readonly" x-text="typeof account !== 'undefined' ? (account?.role || '') : ''"></div>
+      </div>
+    </div>
+
+    <div data-iku-partial-key="account-theme-picker"></div>
+
+    <div class="account-modal__actions">
+      <button type="button" class="ui-button ui-button--primary ui-button--wide" @click="saveAccount()">Сохранить</button>
+      <button type="button" class="ui-button ui-button--danger ui-button--wide" @click="logout()">Выйти из аккаунта</button>
+    </div>
+  </section>
+
+  <div
+    class="account-history-panel"
+    :class="{ 'account-history-panel--instant': isAccountClosing }"
+    x-show="isActivityHistoryOpen"
+    x-cloak
+    x-transition:enter="account-history-panel-transition account-history-panel-transition--enter"
+    x-transition:enter-start="account-history-panel-transition-start"
+    x-transition:enter-end="account-history-panel-transition-end"
+    x-transition:leave="account-history-panel-transition account-history-panel-transition--leave"
+    x-transition:leave-start="account-history-panel-transition-end"
+    x-transition:leave-end="account-history-panel-transition-start"
+    role="complementary"
+    aria-label="История действий аккаунта"
+  >
+    <div class="account-history-panel__header">
+      <h2 class="account-history-panel__title" x-text="activityHistoryTitle || 'История действий'"></h2>
+    </div>
+
+    <div class="account-history-panel__content">
+      <template x-for="group in activityHistoryDateGroups" :key="group.key">
+        <section class="activity-history-date-group">
+          <div class="activity-history-date-group__label">
+            <span x-text="group.label"></span>
+          </div>
+
+          <div class="activity-history-date-group__list">
+            <template x-for="entry in group.entries" :key="entry.id">
+              <article class="activity-history-modal__item activity-history-entry">
+                <details class="activity-history-entry__details">
+                  <summary class="activity-history-entry__summary">
+                    <span class="activity-history-entry__time" :title="entry.fullTimeLabel" :aria-label="entry.fullTimeLabel">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8"/>
+                        <path d="M12 8v4l3 2"/>
+                      </svg>
+                      <span x-text="entry.timeBadgeLabel || entry.shortTimeLabel"></span>
+                    </span>
+                    <strong x-text="entry.actionLabel"></strong>
+                    <svg class="activity-history-entry__chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                  </summary>
+                  <div class="activity-history-entry__body">
+                    <p x-text="entry.details || entry.summary"></p>
+                  </div>
+                </details>
+              </article>
+            </template>
+          </div>
+        </section>
+      </template>
+
+      <div class="activity-history-modal__empty" x-show="!activityHistoryEntries.length" x-cloak>
+        <strong>Пока без записанных действий</strong>
+        <span>Когда появятся новые операции, они будут собираться здесь.</span>
+      </div>
+    </div>
+  </div>
+</div>

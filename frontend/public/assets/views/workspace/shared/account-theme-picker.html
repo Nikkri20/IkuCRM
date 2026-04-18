@@ -1,0 +1,36 @@
+<div class="accent-picker">
+  <div class="accent-picker__grid" role="list" aria-label="Выбор акцентного цвета">
+    <template x-for="accentOption in (typeof accentOptions !== 'undefined' ? accentOptions : [])" :key="accentOption.value">
+      <button
+        type="button"
+        class="accent-picker__swatch"
+        :class="{ 'accent-picker__swatch--active': (typeof accentDraft !== 'undefined' ? accentDraft : '') === accentOption.value }"
+        :style="`--swatch:${accentOption.swatch}`"
+        :aria-label="accentOption.label"
+        :title="accentOption.label"
+        @click="setAccent(accentOption.value)"
+      >
+        <span class="accent-picker__dot"></span>
+      </button>
+    </template>
+  </div>
+</div>
+
+<div class="account-modal__actions">
+  <div class="ui-switch" role="group" aria-label="Переключение темы">
+    <span class="ui-switch__icon" :class="{ 'ui-switch__icon--active': (typeof themeDraft !== 'undefined' ? themeDraft : '') === 'light' }" aria-hidden="true">&#9728;</span>
+    <button
+      type="button"
+      class="ui-switch__control"
+      :aria-label="typeof themeAriaLabel !== 'undefined' ? themeAriaLabel : 'Переключить тему'"
+      :title="typeof themeAriaLabel !== 'undefined' ? themeAriaLabel : 'Переключить тему'"
+      :aria-pressed="((typeof themeDraft !== 'undefined' ? themeDraft : '') === 'dark').toString()"
+      @click="toggleTheme()"
+    >
+      <span class="ui-switch__track" :class="{ 'ui-switch__track--active': (typeof themeDraft !== 'undefined' ? themeDraft : '') === 'dark' }">
+        <span class="ui-switch__thumb" :class="{ 'ui-switch__thumb--shifted': (typeof themeDraft !== 'undefined' ? themeDraft : '') === 'dark' }"></span>
+      </span>
+    </button>
+    <span class="ui-switch__icon" :class="{ 'ui-switch__icon--active': (typeof themeDraft !== 'undefined' ? themeDraft : '') === 'dark' }" aria-hidden="true">&#9790;</span>
+  </div>
+</div>
