@@ -1,0 +1,96 @@
+<div
+  class="organizer-day-backdrop"
+  x-show="isOrganizerDayModalOpen"
+  x-cloak
+  x-transition.opacity
+  @keydown.escape.window="closeOrganizerDayModal()"
+>
+  <section
+    class="organizer-day-modal ui-surface-card"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Задачи выбранного дня"
+    @click.outside="closeOrganizerDayModal()"
+  >
+    <header class="organizer-day-modal__header">
+      <div>
+        <span class="clients-map-panel__eyebrow">День</span>
+        <h2 x-text="organizerSelectedDateLabel"></h2>
+      </div>
+
+      <button
+        type="button"
+        class="ui-remove-button organizer-day-modal__close"
+        aria-label="Закрыть"
+        @click="closeOrganizerDayModal()"
+      ></button>
+    </header>
+
+    <div class="organizer-day-modal__body">
+      <div class="organizer-task-list organizer-day-modal__list" x-show="(organizerSelectedDayTasks || []).length" x-cloak>
+        <template x-for="taskItem in (organizerSelectedDayTasks || [])" :key="taskItem.id">
+          <article
+            class="organizer-task-card organizer-day-task"
+            :class="{ 'organizer-task-card--completed': taskItem.isCompleted }"
+            data-testid="organizer-day-task-card"
+          >
+            <div class="organizer-day-task__top">
+              <div class="organizer-day-task__title">
+                <strong x-text="taskItem.title"></strong>
+                <span x-text="taskItem.clientName"></span>
+              </div>
+
+              <button
+                type="button"
+                class="organizer-day-task__client-link"
+                aria-label="Открыть клиента"
+                title="Открыть клиента"
+                @click="openOrganizerTaskClientProfile(taskItem.clientId)"
+              >
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+
+            <p x-text="taskItem.description || 'Без описания'"></p>
+
+            <div class="organizer-task-card__meta" x-show="taskItem.lawyerName" x-cloak>
+              <span class="client-task-card__pill" x-text="taskItem.lawyerName"></span>
+            </div>
+
+            <div class="organizer-day-task__documents">
+              <div class="organizer-day-task__documents-list" x-show="(taskItem.attachments || []).length" x-cloak>
+                <template x-for="attachmentItem in (taskItem.attachments || [])" :key="attachmentItem.id">
+                  <div class="organizer-day-task__document">
+                    <div class="organizer-day-task__document-main">
+                      <span x-text="attachmentItem.name"></span>
+                      <small x-text="[attachmentItem.category, attachmentItem.sizeLabel].filter(Boolean).join(' · ')"></small>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="organizer-day-task__download"
+                      aria-label="Скачать файл"
+                      title="Скачать файл"
+                      @click.stop="downloadTaskAttachment(attachmentItem)"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 4v10m0 0 4-4m-4 4-4-4M5 20h14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
+                </template>
+              </div>
+
+              <span class="organizer-day-task__documents-empty" x-show="!(taskItem.attachments || []).length" x-cloak>Документов нет</span>
+            </div>
+          </article>
+        </template>
+      </div>
+
+      <div class="organizer-agenda-panel__empty organizer-day-modal__empty" x-show="!(organizerSelectedDayTasks || []).length" x-cloak>
+        <strong>Задач нет</strong>
+        <span>На выбранный день ничего не запланировано.</span>
+      </div>
+    </div>
+  </section>
+</div>

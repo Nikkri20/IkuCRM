@@ -1,0 +1,57 @@
+<section class="organizer-calendar-panel ui-surface-card" aria-label="Календарь задач">
+  <div class="organizer-calendar-panel__header ui-panel-header">
+    <div>
+      <h2 x-text="organizerMonthLabel"></h2>
+    </div>
+
+    <div class="organizer-calendar-panel__actions">
+      <button type="button" class="ui-action-button organizer-calendar-panel__nav" aria-label="Предыдущий месяц" title="Предыдущий месяц" @click="previousOrganizerMonth()">
+        <span class="ui-action-button__glyph" aria-hidden="true">&larr;</span>
+      </button>
+      <button type="button" class="ui-action-button organizer-calendar-panel__nav" aria-label="Следующий месяц" title="Следующий месяц" @click="nextOrganizerMonth()">
+        <span class="ui-action-button__glyph" aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="organizer-calendar">
+    <div class="organizer-calendar__weekdays">
+      <template x-for="weekdayLabel in (taskWeekdayLabels || [])" :key="weekdayLabel">
+        <span x-text="weekdayLabel"></span>
+      </template>
+    </div>
+
+    <div class="organizer-calendar__grid">
+      <template x-for="calendarDay in (organizerCalendarDays || [])" :key="calendarDay.dateKey">
+        <article
+          class="organizer-calendar__day"
+          :class="{
+            'organizer-calendar__day--muted': !calendarDay.isCurrentMonth,
+            'organizer-calendar__day--selected': calendarDay.isSelected,
+            'organizer-calendar__day--today': calendarDay.isToday
+          }"
+          tabindex="0"
+          role="button"
+          @click="selectOrganizerDate(calendarDay.dateKey)"
+          @keydown.enter.prevent="selectOrganizerDate(calendarDay.dateKey)"
+          @keydown.space.prevent="selectOrganizerDate(calendarDay.dateKey)"
+        >
+          <div class="organizer-calendar__day-head">
+            <strong x-text="calendarDay.dayNumber"></strong>
+            <span x-text="'задач ' + (calendarDay.tasks || []).length"></span>
+          </div>
+
+          <div class="organizer-calendar__day-tasks" x-show="(calendarDay.tasks || []).length" x-cloak>
+            <template x-for="taskItem in (calendarDay.visibleTasks || [])" :key="taskItem.id">
+              <div class="organizer-calendar__task">
+                <strong x-text="taskItem.title"></strong>
+              </div>
+            </template>
+
+            <span class="organizer-calendar__task-more" x-show="calendarDay.overflowCount > 0" x-cloak x-text="'+' + calendarDay.overflowCount"></span>
+          </div>
+        </article>
+      </template>
+    </div>
+  </div>
+</section>

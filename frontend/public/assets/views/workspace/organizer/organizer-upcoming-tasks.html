@@ -1,0 +1,65 @@
+<aside class="organizer-agenda-panel" aria-label="Список задач">
+  <section class="organizer-agenda-panel__section ui-surface-card">
+    <div class="organizer-agenda-panel__section-header ui-panel-header">
+      <div>
+        <span class="clients-map-panel__eyebrow">Выбранный день</span>
+        <h2 x-text="organizerSelectedDateLabel"></h2>
+      </div>
+    </div>
+
+    <div class="organizer-task-list" x-show="(organizerSelectedDayTasks || []).length" x-cloak>
+      <template x-for="taskItem in (organizerSelectedDayTasks || [])" :key="taskItem.id">
+        <button type="button" class="organizer-task-card" :class="{ 'organizer-task-card--completed': taskItem.isCompleted }" data-testid="organizer-task-card" @click="openEditClientTaskModal(taskItem.id)">
+          <div class="organizer-task-card__head">
+            <strong x-text="taskItem.title"></strong>
+            <span class="organizer-task-card__date" x-text="taskItem.dueDateLabel"></span>
+          </div>
+          <p x-text="taskItem.descriptionPreview"></p>
+          <div class="organizer-task-card__meta">
+            <span x-text="taskItem.clientName"></span>
+            <span x-show="taskItem.isCompleted" x-cloak class="task-completed-badge">Завершено</span>
+            <span x-show="taskItem.lawyerName && !taskItem.isCompleted" x-cloak x-text="taskItem.lawyerName"></span>
+            <span x-show="taskItem.attachmentCount" x-cloak x-text="taskItem.attachmentCount + ' файлов'"></span>
+          </div>
+        </button>
+      </template>
+    </div>
+
+    <div
+      class="organizer-agenda-panel__empty"
+      x-show="!(organizerSelectedDayTasks || []).length"
+      x-cloak
+      x-data="{
+        emptyStateTitle: 'На эту дату задач нет',
+        emptyStateDescription: 'Выбери другой день в календаре или добавь задачу из карточки клиента.'
+      }"
+    >
+      <div data-iku-partial-key="shared-empty-state"></div>
+    </div>
+  </section>
+
+  <section class="organizer-agenda-panel__section ui-surface-card">
+    <div class="organizer-agenda-panel__section-header ui-panel-header">
+      <div>
+        <span class="clients-map-panel__eyebrow">Ближайшие задачи</span>
+        <h2>Ближайшие дедлайны</h2>
+      </div>
+    </div>
+
+    <div class="organizer-task-list">
+      <template x-for="taskItem in (organizerUpcomingTasks || [])" :key="taskItem.id">
+        <button type="button" class="organizer-task-card organizer-task-card--compact" data-testid="organizer-task-card" @click="openEditClientTaskModal(taskItem.id)">
+          <div class="organizer-task-card__head">
+            <strong x-text="taskItem.title"></strong>
+            <span class="organizer-task-card__date" x-text="taskItem.dueDateLabel"></span>
+          </div>
+          <div class="organizer-task-card__meta">
+            <span x-text="taskItem.clientName"></span>
+            <span x-show="taskItem.isOverdue" x-cloak>Просрочено</span>
+            <span x-show="taskItem.isToday" x-cloak>Сегодня</span>
+          </div>
+        </button>
+      </template>
+    </div>
+  </section>
+</aside>
