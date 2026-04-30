@@ -1,0 +1,65 @@
+<div class="client-create-modal__section client-create-modal__documents">
+  <div class="client-create-modal__section-head">
+    <span class="clients-map-panel__eyebrow">Файлы</span>
+    <div class="client-create-modal__documents-actions">
+      <span class="client-profile-files__meta client-profile-side-panel__meta" x-text="(createClientStore.createClientDocuments || []).length + ' / ' + documentsStore.maxClientDocuments"></span>
+      <div
+        x-data="{
+          panelActionsClass: 'client-create-modal__documents-action',
+          actionButtonClass: 'client-profile-files__add client-profile-side-panel__action h-11 w-11 shrink-0 rounded-xl px-0',
+          actionButtonDisabled: false,
+          actionButtonLabel: 'Добавить файл клиента',
+          actionButtonTitle: 'Добавить файл клиента',
+          actionButtonGlyph: '+',
+          actionButtonGlyphClass: 'text-[1.45rem]',
+          actionButtonStripTitle: false,
+          actionButtonTestId: 'create-client-document-add-button',
+          handleActionButtonClick() { openCreateClientDocumentsPicker(); }
+        }"
+      >
+        <div data-iku-partial-key="shared-panel-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <input
+    x-ref="createClientDocumentsInput"
+    type="file"
+    class="clients-visually-hidden"
+    data-testid="create-client-documents-input"
+    multiple
+    @change="handleCreateClientDocumentsSelected($event)"
+  />
+
+  <div class="client-create-modal__documents-grid" x-show="(createClientStore.createClientDocuments || []).length" x-cloak>
+    <template x-for="documentItem in (createClientStore.createClientDocuments || [])" :key="documentItem.id">
+      <div class="clients-documents-item client-profile-files__item" data-testid="create-client-document-item">
+        <button type="button" class="clients-documents-item__main" disabled>
+          <svg class="clients-documents-item__icon-image" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M18 6h20l12 12v40a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+            <path d="M38 6v12h12" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+            <path d="M24 32h16M24 40h16M24 48h10" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+          </svg>
+          <span class="clients-documents-item__label" x-text="documentItem.name"></span>
+        </button>
+        <button
+          type="button"
+          class="clients-documents-item__remove ui-remove-button"
+          data-testid="create-client-document-remove-button"
+          aria-label="Удалить файл клиента"
+          title="Удалить файл клиента"
+          @click.stop="removeCreateClientDocument(documentItem.id)"
+        ></button>
+      </div>
+    </template>
+  </div>
+
+  <div
+    class="client-profile-files__empty client-profile-side-panel__empty clients-region-panel__empty"
+    x-show="!(createClientStore.createClientDocuments || []).length"
+    x-cloak
+    x-data="{ emptyStateTitle: 'Файлы не добавлены', emptyStateDescription: '' }"
+  >
+    <div data-iku-partial-key="shared-empty-state"></div>
+  </div>
+</div>

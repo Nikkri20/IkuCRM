@@ -1,0 +1,57 @@
+<div class="client-create-modal__section client-create-modal__lawyer client-profile-field--lawyer" @click.outside="closeCreateClientLawyerMenu()">
+  <div class="client-create-modal__section-head">
+    <span class="clients-map-panel__eyebrow">Юрист</span>
+  </div>
+
+  <template x-if="typeof createClientSelectedLawyer !== 'undefined' && createClientSelectedLawyer">
+    <div class="client-profile-lawyer">
+      <div class="client-profile-lawyer__link client-profile-lawyer__link--static">
+        <span class="account-avatar client-profile-lawyer__avatar" aria-hidden="true">
+          <img
+            x-show="createClientSelectedLawyer.avatarUrl"
+            x-cloak
+            :src="createClientSelectedLawyer.avatarUrl"
+            alt=""
+            class="account-avatar__image"
+          />
+          <span x-show="!createClientSelectedLawyer.avatarUrl" x-cloak x-text="createClientSelectedLawyer.fullName.charAt(0)"></span>
+        </span>
+        <span class="client-profile-lawyer__meta">
+          <strong x-text="createClientSelectedLawyer.fullName"></strong>
+          <span x-text="createClientSelectedLawyer.email"></span>
+        </span>
+      </div>
+
+      <div class="client-profile-lawyer__actions">
+        <button type="button" class="ui-button ui-button--surface ui-button--sm" @click="toggleCreateClientLawyerMenu()">Сменить</button>
+        <button type="button" class="ui-button ui-button--danger-soft ui-button--sm" @click="clearCreateClientLawyer()">Снять</button>
+      </div>
+    </div>
+  </template>
+
+  <template x-if="typeof createClientSelectedLawyer === 'undefined' || !createClientSelectedLawyer">
+    <div class="client-profile-lawyer__unassigned client-create-modal__lawyer-empty">
+      <strong>Юрист не назначен</strong>
+      <button type="button" class="ui-button ui-button--surface ui-button--sm" :disabled="!(clientLawyerOptions || []).length" @click="toggleCreateClientLawyerMenu()">Назначить</button>
+    </div>
+  </template>
+
+  <div class="ui-dropdown ui-dropdown--drop-up client-profile-lawyer__dropdown" x-show="createClientStore.isCreateClientLawyerMenuOpen" x-cloak>
+    <div class="ui-dropdown__panel client-profile-lawyer__panel">
+      <div class="ui-dropdown__list client-profile-lawyer__list">
+        <template x-for="lawyer in (clientLawyerOptions || [])" :key="lawyer.id">
+          <button type="button" class="ui-dropdown__option client-profile-lawyer__option" @click="selectCreateClientLawyer(lawyer.id)">
+            <span class="account-avatar client-profile-lawyer__option-avatar" aria-hidden="true">
+              <img x-show="lawyer.avatarUrl" x-cloak :src="lawyer.avatarUrl" alt="" class="account-avatar__image" />
+              <span x-show="!lawyer.avatarUrl" x-cloak x-text="lawyer.fullName.charAt(0)"></span>
+            </span>
+            <span class="client-profile-lawyer__option-meta">
+              <strong x-text="lawyer.fullName"></strong>
+              <span x-text="lawyer.email"></span>
+            </span>
+          </button>
+        </template>
+      </div>
+    </div>
+  </div>
+</div>

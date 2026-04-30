@@ -1,0 +1,72 @@
+<article
+  class="clients-map-card ui-surface-card"
+  :class="{
+    'clients-map-card--with-context': isRegionInspectorVisible,
+    'clients-map-card--context-entering': clientsListStore.regionContextAnimating && clientsListStore.regionContextAnimationDirection === 'enter',
+    'clients-map-card--context-leaving': clientsListStore.regionContextAnimating && clientsListStore.regionContextAnimationDirection === 'leave'
+  }"
+>
+  <div class="clients-map-card__canvas" @click="onMapCanvasClick($event)">
+    <div class="clients-map-card__controls clients-region-select" x-show="showRegionSelector" x-cloak @click.outside="closeRegionMenu()">
+      <div class="ui-dropdown w-full max-w-[20rem]" :class="{ 'ui-dropdown--open': clientsListStore.isRegionMenuOpen }">
+        <button
+          type="button"
+          class="ui-dropdown__trigger ui-select-trigger"
+          data-testid="clients-region-trigger"
+          :aria-expanded="clientsListStore.isRegionMenuOpen.toString()"
+          @click="toggleRegionMenu()"
+        >
+          <span class="ui-dropdown__trigger-label ui-select-trigger-label" x-text="selectedRegionLabel"></span>
+        </button>
+
+        <div class="ui-dropdown__panel ui-select-panel" x-show="clientsListStore.isRegionMenuOpen" x-cloak>
+          <label class="ui-select-search">
+            <input
+              x-ref="regionSearchInput"
+              type="search"
+              class="ui-input ui-select-search-input"
+              placeholder="Найти область..."
+              x-model.debounce.120ms="clientsListStore.regionQuery"
+            />
+          </label>
+
+          <div class="ui-dropdown__list ui-select-list">
+            <button
+              type="button"
+              class="ui-dropdown__option ui-select-option ui-select-option--between"
+              data-testid="clients-region-option"
+              data-region-ident="all"
+              :class="{ 'ui-select-option--active': clientsListStore.selectedRegionIdent === 'all' }"
+              @click="selectRegion('all')"
+            >
+              <span class="clients-region-option__name">Все области</span>
+              <span class="clients-region-option__count" x-text="clientsListStore.clients.length"></span>
+            </button>
+
+            <template x-for="regionOption in filteredRegionOptions" :key="regionOption.ident">
+              <button
+                type="button"
+                class="ui-dropdown__option ui-select-option ui-select-option--between"
+                data-testid="clients-region-option"
+                :data-region-ident="regionOption.ident"
+                :class="{ 'ui-select-option--active': clientsListStore.selectedRegionIdent === regionOption.ident }"
+                @click="selectRegion(regionOption.ident)"
+              >
+                <span class="clients-region-option__name" x-text="regionOption.name"></span>
+                <span class="clients-region-option__count" x-text="regionOption.clientCount"></span>
+              </button>
+            </template>
+
+            <div class="rounded-xl border border-dashed border-line bg-canvas/40 px-3 py-4 text-center text-sm font-semibold text-ink-muted" x-show="!filteredRegionOptions.length" x-cloak>
+              Регионы не найдены
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="clients-region-map" class="clients-region-map" x-ignore></div>
+  </div>
+
+  <div data-iku-partial-key="clients-region-inspector"></div>
+</article>

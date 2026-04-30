@@ -1,0 +1,164 @@
+﻿<article class="clients-data-block" x-ref="clientsDataBlock">
+  <div class="clients-toolbar ui-toolbar-row">
+    <div class="inline-flex min-h-14 min-w-[8.5rem] flex-col items-start justify-center rounded-2xl border border-line bg-brand px-4 py-3 text-left text-white shadow-sm">
+      <span class="text-xs font-black uppercase tracking-label text-white/75">Клиентов</span>
+      <span class="text-2xl font-black leading-none" x-text="clientsSummaryCount"></span>
+    </div>
+    <label class="flex min-w-[16rem] flex-1">
+      <input
+        type="search"
+        class="ui-input h-14 rounded-2xl bg-canvas/70"
+        data-testid="clients-search-input"
+        placeholder="Поиск по клиентам..."
+        x-model.debounce.120ms="clientsListStore.searchQuery"
+        @input.debounce.120ms="resetClientsPagination()"
+      />
+    </label>
+
+    <div class="w-full max-w-[21rem] tablet:w-auto tablet:flex-[0_1_21rem]" @click.outside="closeStatusMenu()">
+      <div class="ui-dropdown w-full" :class="{ 'ui-dropdown--open': clientsListStore.isStatusMenuOpen, 'ui-dropdown--drop-up': clientsListStore.isStatusMenuDropUp }">
+        <button
+          x-ref="statusMenuTrigger"
+          type="button"
+          class="ui-dropdown__trigger ui-select-trigger ui-select-trigger--lg"
+          :aria-expanded="clientsListStore.isStatusMenuOpen.toString()"
+          @click="toggleStatusMenu()"
+        >
+          <span
+            class="clients-status ui-select-value"
+            :class="`clients-status--${selectedStatusOption.tone || 'new'}`"
+          >
+            <span x-text="selectedStatusOption.label"></span>
+          </span>
+        </button>
+
+        <div class="ui-dropdown__panel ui-select-panel" x-ref="statusMenuDropdown" x-show="clientsListStore.isStatusMenuOpen" x-cloak>
+          <div class="ui-dropdown__list ui-select-list">
+            <template x-for="option in statusOptions" :key="option.value">
+              <button
+                type="button"
+                class="ui-dropdown__option ui-select-option"
+                :class="[
+                  { 'ui-select-option--active': clientsListStore.statusFilter === option.value }
+                ]"
+                @click="selectStatus(option.value)"
+              >
+                <span
+                  class="clients-status-chip ui-status-chip"
+                  :class="`clients-status-chip--${option.tone || 'all'}`"
+                >
+                  <span class="clients-status-chip__label" x-text="option.label"></span>
+                </span>
+              </button>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      x-data="{
+        actionButtonClass: 'h-12 w-12 shrink-0 rounded-xl px-0',
+        actionButtonDisabled: false,
+        actionButtonTestId: 'clients-add-button',
+        actionButtonLabel: 'Добавить клиента',
+        actionButtonTitle: 'Добавить клиента',
+        actionButtonGlyph: '+',
+        actionButtonGlyphClass: 'text-[1.45rem]',
+        actionButtonStripTitle: false,
+        handleActionButtonClick() { openCreateClientModal(); }
+      }"
+    >
+      <div data-iku-partial-key="shared-action-button"></div>
+    </div>
+  </div>
+
+  <section class="clients-table" :class="`clients-table--status-${selectedStatusOption.tone || 'all'}`" aria-label="Список клиентов">
+    <div
+      class="clients-table__head"
+      :class="`clients-table__head--status-${selectedStatusOption.tone || 'all'}`"
+      :style="getClientsTableHeadStyle(selectedStatusOption.tone || 'all')"
+    >
+      <span>ФИО</span>
+      <span>Телефон</span>
+      <span>Почта</span>
+      <span>Город</span>
+      <span>Ближайшее событие</span>
+    </div>
+
+    <div class="clients-table__body" :class="{ 'clients-table__body--transitioning': clientsListStore.clientsPageTransitioning }">
+      <template x-for="client in paginatedClients" :key="client.id">
+        <article
+          class="clients-row clients-row--interactive"
+          :class="`clients-row--status-${clientsListStore.statusCatalog[client.statusKey]?.tone || 'new'}`"
+          role="button"
+          tabindex="0"
+          @click="openClientProfile(client.id)"
+          @keydown.enter.prevent="openClientProfile(client.id)"
+          @keydown.space.prevent="openClientProfile(client.id)"
+          :data-nearest-event-date="client.nearestEvent?.dueDate || ''"
+        >
+          <div class="clients-cell clients-cell--name">
+            <strong class="clients-cell__title" x-text="client.fullName"></strong>
+            <span
+              class="clients-status"
+              :class="`clients-status--${clientsListStore.statusCatalog[client.statusKey]?.tone || 'new'}`"
+              x-text="clientsListStore.statusCatalog[client.statusKey]?.label || client.statusKey"
+            ></span>
+          </div>
+          <div class="clients-cell">
+            <span x-text="client.phone || '-'"></span>
+          </div>
+          <div class="clients-cell">
+            <span x-text="client.email || '-'"></span>
+          </div>
+          <div class="clients-cell">
+            <span x-text="client.city || '-'"></span>
+          </div>
+          <div
+            class="clients-cell clients-cell--event"
+            :class="{ 'clients-cell--event-empty': !client.nearestEvent }"
+          >
+            <span class="clients-event__date" x-text="client.nearestEvent?.dateLabel || 'Нет событий'"></span>
+            <span class="clients-event__title" x-text="client.nearestEvent?.title || '—'"></span>
+          </div>
+        </article>
+      </template>
+
+      <div
+        class="clients-empty"
+        x-show="!filteredClients.length"
+        x-cloak
+        x-data="{ emptyStateTitle: 'Ничего не найдено', emptyStateDescription: 'Попробуй изменить запрос или снять фильтр по статусу.' }"
+      >
+        <div data-iku-partial-key="shared-empty-state"></div>
+      </div>
+    </div>
+
+    <div class="clients-table__footer">
+      <div class="clients-pagination">
+        <button
+          type="button"
+          class="clients-pagination__button clients-pagination__button--arrow"
+          :disabled="clientsListStore.clientsPage === 1"
+          aria-label="Предыдущая страница"
+          title="Предыдущая страница"
+          @click="goToPreviousClientsPage()"
+        >
+          &larr;
+        </button>
+        <span class="clients-pagination__summary" x-text="`${clientsListStore.clientsPage} / ${totalClientPages}`"></span>
+        <button
+          type="button"
+          class="clients-pagination__button clients-pagination__button--arrow"
+          :disabled="clientsListStore.clientsPage === totalClientPages"
+          aria-label="Следующая страница"
+          title="Следующая страница"
+          @click="goToNextClientsPage()"
+        >
+          &rarr;
+        </button>
+      </div>
+    </div>
+  </section>
+</article>

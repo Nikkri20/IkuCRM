@@ -1,0 +1,23 @@
+        <template x-if="isClientsTab">
+          <div class="clients-page" :class="{ 'clients-page--returning': clientProfileStore.clientsProfileReturnTransitioning, 'clients-page--profile-open': isClientProfileVisible }">
+            <div class="clients-page__heading">
+              <div>
+                <h1 x-text="isClientProfileVisible ? 'Профиль клиента' : 'Клиенты'"></h1>
+              </div>
+            </div>
+
+            <div class="ui-notice ui-notice--error clients-page__notice" x-show="workspaceLoadError" x-cloak>
+              <span x-text="workspaceLoadError"></span>
+              <button
+                type="button"
+                class="ui-button ui-button--surface ui-button--sm"
+                :disabled="isWorkspaceLoading"
+                @click="retryWorkspaceBootstrap()"
+                x-text="isWorkspaceLoading ? 'Повторяем...' : 'Повторить'"
+              ></button>
+            </div>
+
+            <div data-iku-partial-key="clients-profile"></div>
+            <div data-iku-partial-key="clients-list"></div>
+          </div>
+        </template>

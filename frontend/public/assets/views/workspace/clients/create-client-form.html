@@ -1,0 +1,117 @@
+<div class="client-create-modal__hero">
+  <div class="account-modal__avatar-stack client-create-modal__avatar-stack">
+    <label class="account-avatar account-avatar--large account-avatar-upload client-create-modal__avatar" aria-label="Загрузить фото клиента" title="Загрузить фото клиента">
+      <input x-ref="createClientAvatarInput" type="file" accept="image/*" hidden @change="uploadCreateClientAvatar($event)" />
+      <img x-show="createClientStore.createClientAvatarDraft" x-cloak :src="createClientStore.createClientAvatarDraft" alt="" class="account-avatar__image" />
+      <span x-show="!createClientStore.createClientAvatarDraft" x-cloak x-text="(((createClientStore.createClientDraft || {}).fullName) || 'К').charAt(0)"></span>
+      <span class="account-avatar-upload__overlay" aria-hidden="true"></span>
+    </label>
+    <button
+      type="button"
+      class="account-avatar-clear"
+      x-show="createClientStore.createClientAvatarDraft"
+      x-cloak
+      aria-label="Убрать фото клиента"
+      title="Убрать фото клиента"
+      @click="clearCreateClientAvatar()"
+    ></button>
+  </div>
+
+  <h2 id="client-create-title" x-text="((((createClientStore.createClientDraft || {}).fullName) || '').trim()) || 'Новый клиент'"></h2>
+</div>
+
+<div class="client-create-modal__form-grid">
+  <label class="client-profile-field client-create-modal__hero-field">
+    <span>ФИО</span>
+    <input type="text" class="ui-input client-create-modal__name-input" data-testid="client-create-name-input" :value="(createClientStore.createClientDraft || {}).fullName || ''" @input="syncCreateClientDraftField('fullName', $event.target.value.trim())" />
+  </label>
+
+  <div class="client-profile-field client-create-modal__hero-field">
+    <span>Статус</span>
+    <div class="ui-dropdown w-full" :class="{ 'ui-dropdown--open': createClientStore.isCreateClientStatusMenuOpen }" @click.outside="closeCreateClientStatusMenu()">
+      <button
+        type="button"
+        class="ui-dropdown__trigger ui-select-trigger"
+        :aria-expanded="String(!!createClientStore.isCreateClientStatusMenuOpen)"
+        @click="toggleCreateClientStatusMenu()"
+      >
+        <span class="clients-status ui-select-value" :class="`clients-status--${(typeof createClientSelectedStatusOption !== 'undefined' && createClientSelectedStatusOption?.tone) || 'new'}`">
+          <span x-text="typeof createClientSelectedStatusOption !== 'undefined' ? createClientSelectedStatusOption?.label : ''"></span>
+        </span>
+      </button>
+
+      <div class="ui-dropdown__panel ui-select-panel" x-show="createClientStore.isCreateClientStatusMenuOpen" x-cloak>
+        <div class="ui-dropdown__list ui-select-list">
+          <template x-for="option in statusOptions.filter((statusOption) => statusOption.value !== 'all')" :key="option.value">
+            <button
+              type="button"
+              class="ui-dropdown__option ui-select-option"
+              :class="[
+                { 'ui-select-option--active': (typeof createClientSelectedStatusOption !== 'undefined' ? createClientSelectedStatusOption?.value : '') === option.value }
+              ]"
+              @click="selectCreateClientStatus(option.value)"
+            >
+              <span class="clients-status-chip ui-status-chip" :class="`clients-status-chip--${option.tone || 'all'}`">
+                <span class="clients-status-chip__label" x-text="option.label"></span>
+              </span>
+            </button>
+          </template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <label class="client-profile-field">
+    <span>Телефон</span>
+    <input type="text" class="ui-input" :value="(createClientStore.createClientDraft || {}).phone || ''" @input="syncCreateClientDraftField('phone', $event.target.value.trim())" />
+  </label>
+
+  <label class="client-profile-field">
+    <span>Почта</span>
+    <input type="email" class="ui-input" :value="(createClientStore.createClientDraft || {}).email || ''" @input="syncCreateClientDraftField('email', $event.target.value.trim())" />
+  </label>
+
+  <label class="client-profile-field">
+    <span>Телеграм</span>
+    <input type="text" class="ui-input" :value="(createClientStore.createClientDraft || {}).telegram || ''" @input="syncCreateClientDraftField('telegram', $event.target.value.trim())" />
+  </label>
+
+  <div class="client-profile-field">
+    <span>Регион</span>
+    <div class="ui-dropdown w-full" :class="{ 'ui-dropdown--open': createClientStore.isCreateClientRegionMenuOpen }" @click.outside="closeCreateClientRegionMenu()">
+      <button
+        type="button"
+        class="ui-dropdown__trigger ui-select-trigger"
+        :aria-expanded="String(!!createClientStore.isCreateClientRegionMenuOpen)"
+        @click="toggleCreateClientRegionMenu()"
+      >
+        <span class="ui-dropdown__trigger-label ui-select-trigger-label" x-text="typeof createClientSelectedRegionLabel !== 'undefined' ? createClientSelectedRegionLabel : 'Выберите область'"></span>
+      </button>
+
+      <div class="ui-dropdown__panel ui-select-panel" x-show="createClientStore.isCreateClientRegionMenuOpen" x-cloak>
+        <label class="ui-select-search">
+          <input
+            x-ref="createClientRegionSearchInput"
+            type="search"
+            class="ui-input ui-select-search-input"
+            placeholder="Найти область..."
+            x-model.debounce.120ms="createClientStore.createClientRegionQuery"
+          />
+        </label>
+        <div class="ui-dropdown__list ui-select-list">
+          <template x-for="regionOption in (typeof createClientFilteredRegionOptions !== 'undefined' ? createClientFilteredRegionOptions : [])" :key="regionOption.ident">
+            <button
+              type="button"
+              class="ui-dropdown__option ui-select-option ui-select-option--between"
+              :class="{ 'ui-select-option--active': ((createClientStore.createClientDraft || {}).regionIdent || '') === regionOption.ident }"
+              @click="selectCreateClientRegion(regionOption.ident)"
+            >
+              <span class="clients-region-option__name" x-text="regionOption.name"></span>
+              <span class="clients-region-option__count" x-text="regionOption.clientCount"></span>
+            </button>
+          </template>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

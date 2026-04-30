@@ -1,0 +1,252 @@
+<section class="clients-map-inspector ui-surface-card">
+  <aside class="clients-map-courts-panel" x-show="isRegionInspectorVisible" x-transition.opacity.duration.220ms x-cloak aria-label="Суды региона">
+    <div class="clients-map-courts-panel__header" :class="{ 'clients-map-courts-panel__header--editing': isCourtEditorOpen }">
+      <button
+        type="button"
+        class="ui-action-button clients-map-courts-panel__back"
+        x-show="isCourtEditorOpen"
+        x-cloak
+        aria-label="Назад к списку судов"
+        title="Назад к списку судов"
+        @click="requestCloseCourtEditor()"
+      >
+        <span class="ui-action-button__glyph clients-map-courts-panel__back-glyph" aria-hidden="true"></span>
+      </button>
+
+      <div class="clients-map-courts-panel__title-wrap clients-map-courts-panel__title-wrap--editing" x-show="isCourtEditorOpen" x-cloak>
+        <span class="clients-map-panel__eyebrow" x-text="isEditingPendingCourt ? 'Новый суд' : 'Редактирование суда'"></span>
+        <h2 class="clients-map-courts-panel__title" x-text="isEditingPendingCourt ? 'Создание карточки суда' : 'Карточка суда'"></h2>
+      </div>
+
+      <div class="clients-map-courts-panel__title-wrap" x-show="!isCourtEditorOpen" x-cloak>
+        <span class="clients-map-panel__eyebrow">Суды региона</span>
+        <h2 class="clients-map-courts-panel__title" x-text="regionPanelTitle"></h2>
+        <span class="clients-map-courts-panel__meta" x-text="'Судов: ' + selectedRegionCourtCount"></span>
+      </div>
+
+      <div
+        x-show="canAddCourtRecord && !isCourtEditorOpen"
+        x-cloak
+        x-data="{
+          panelActionsClass: 'clients-map-courts-panel__actions',
+          actionButtonClass: 'clients-region-panel__add h-11 w-11 shrink-0 rounded-xl px-0',
+          actionButtonDisabled: false,
+          actionButtonLabel: 'Добавить суд',
+          actionButtonTitle: 'Добавить суд',
+          actionButtonGlyph: '+',
+          actionButtonGlyphClass: 'text-[1.45rem]',
+          actionButtonStripTitle: true,
+          handleActionButtonClick() { addRegionCourt(clientsListStore.selectedRegionIdent); }
+        }"
+      >
+        <div data-iku-partial-key="shared-panel-actions"></div>
+      </div>
+    </div>
+
+    <div class="clients-map-courts-panel__body" :class="{ 'clients-map-courts-panel__body--editing': isCourtEditorOpen }">
+      <div class="clients-region-court-editor-screen" x-show="isCourtEditorOpen" x-cloak>
+        <div class="clients-region-court-editor-screen__header">
+          <span class="clients-region-court-editor-screen__eyebrow" x-text="isEditingPendingCourt ? 'Новый суд' : 'Редактирование суда'"></span>
+          <h3 class="clients-region-court-editor-screen__title" x-text="isEditingPendingCourt ? 'Создание карточки суда' : 'Карточка суда'"></h3>
+        </div>
+
+        <template x-if="editingCourtDraft">
+          <div class="clients-region-court-editor clients-region-court-editor--screen">
+            <label class="clients-region-court-editor__field">
+              <span>Суд</span>
+              <small class="clients-region-court-editor__hint">Полное официальное название суда</small>
+              <textarea
+                class="ui-input clients-region-court-editor__textarea clients-region-court-editor__textarea--name"
+                rows="3"
+                placeholder="Например: Свердловский областной суд"
+                x-model="editingCourtDraft.name"
+              ></textarea>
+            </label>
+            <label class="clients-region-court-editor__field">
+              <span>Адрес</span>
+              <small class="clients-region-court-editor__hint">Фактический адрес, по которому его проще найти</small>
+              <textarea
+                class="ui-input clients-region-court-editor__textarea"
+                rows="4"
+                placeholder="Укажите полный адрес суда"
+                x-model="editingCourtDraft.address"
+              ></textarea>
+            </label>
+            <label class="clients-region-court-editor__field">
+              <span>Пометка</span>
+              <small class="clients-region-court-editor__hint">Внутренняя заметка для команды, если она нужна</small>
+              <textarea
+                class="ui-input clients-region-court-editor__textarea"
+                rows="5"
+                placeholder="Добавьте внутреннюю заметку, если она нужна"
+                x-model="editingCourtDraft.note"
+              ></textarea>
+            </label>
+            <div class="clients-region-court-editor__actions clients-region-court-editor__actions--screen">
+              <div class="clients-region-court-editor__actions-group">
+                <button type="button" class="ui-button ui-button--primary clients-region-court-editor__button" @click="saveCourtEdit(clientsListStore.selectedRegionIdent, documentsStore.editingCourtId)">Сохранить</button>
+                <button type="button" class="ui-button ui-button--surface clients-region-court-editor__button" @click="requestCloseCourtEditor()">Отмена</button>
+              </div>
+              <button
+                type="button"
+                class="ui-button ui-button--danger-soft clients-region-court-editor__button clients-region-court-editor__delete"
+                x-show="!isEditingPendingCourt"
+                x-cloak
+                @click="deleteRegionCourt(clientsListStore.selectedRegionIdent, documentsStore.editingCourtId)"
+              >
+                Удалить
+              </button>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="clients-region-court-list" x-show="(selectedRegionCourts || []).length && !isCourtEditorOpen" x-cloak>
+        <section class="clients-region-court-group">
+          <div class="clients-region-court-group__items">
+            <template x-for="court in (selectedRegionCourts || [])" :key="court.id">
+              <div class="clients-region-court-item" :class="{ 'clients-region-court-item--expanded': isCourtExpanded(court.id) }">
+                <div class="clients-region-court-item__bar">
+                  <button
+                    type="button"
+                    class="clients-region-court-item__trigger"
+                    :aria-expanded="isCourtExpanded(court.id).toString()"
+                    @click="toggleCourt(court.id)"
+                  >
+                    <span class="clients-region-court-item__header">
+                      <span class="clients-region-court-item__name" x-text="getCourtDisplayText(court.name)"></span>
+                    </span>
+                    <span class="clients-region-court-item__chevron" aria-hidden="true"></span>
+                  </button>
+                  <div class="clients-region-court-item__actions">
+                    <button
+                      type="button"
+                      class="ui-action-button ui-action-button--compact clients-region-court-item__tool clients-region-court-item__edit"
+                      aria-label="Редактировать суд"
+                      data-strip-title
+                      title="Редактировать суд"
+                      @click.stop="startCourtEdit(clientsListStore.selectedRegionIdent, court)"
+                    >
+                      <span class="ui-action-button__glyph clients-region-court-item__tool-glyph" aria-hidden="true">&#9998;</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="ui-remove-button clients-region-court-item__tool clients-region-court-item__delete"
+                      aria-label="Удалить суд"
+                      data-strip-title
+                      title="Удалить суд"
+                      @click.stop="deleteRegionCourt(clientsListStore.selectedRegionIdent, court.id)"
+                    >
+                    </button>
+                  </div>
+                </div>
+
+                <div class="clients-region-court-item__details" x-show="isCourtExpanded(court.id)" x-cloak>
+                  <div class="clients-region-court-item__content">
+                    <div class="clients-region-court-item__detail-card" x-show="court.address" x-cloak>
+                      <span class="clients-region-court-item__detail-label">Адрес</span>
+                      <p class="clients-region-court-item__address" x-text="getCourtDisplayText(court.address)"></p>
+                    </div>
+                    <div class="clients-region-court-item__detail-card" x-show="getCourtNoteText(court)" x-cloak>
+                      <span class="clients-region-court-item__detail-label">Пометка</span>
+                      <p class="clients-region-court-item__note" x-text="getCourtDisplayText(getCourtNoteText(court))"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </section>
+      </div>
+
+      <div
+        class="clients-region-panel__empty"
+        x-show="!(selectedRegionCourts || []).length && !isCourtEditorOpen"
+        x-cloak
+        x-data="{ emptyStateTitle: 'Суды пока не добавлены', emptyStateDescription: '' }"
+      >
+        <div data-iku-partial-key="shared-empty-state"></div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="clients-map-files-dock" x-show="isRegionInspectorVisible" x-transition.opacity.duration.220ms x-cloak aria-label="Файлы региона">
+    <div class="clients-map-files-dock__header">
+      <div class="clients-map-files-dock__title-wrap">
+        <span class="clients-map-panel__eyebrow">Файлы региона</span>
+        <span class="clients-map-files-dock__meta" x-text="selectedRegionDocumentCount + ' / ' + documentsStore.maxRegionDocuments"></span>
+      </div>
+
+      <div
+        x-data="{
+          actionButtonClass: 'clients-documents-panel__add clients-map-files-dock__add h-11 w-11 shrink-0 rounded-xl px-0',
+          get actionButtonDisabled() { return !canUploadRegionDocuments || isRegionDocumentsUploading; },
+          actionButtonLabel: 'Добавить файл',
+          actionButtonTitle: 'Добавить файл',
+          actionButtonGlyph: '+',
+          actionButtonGlyphClass: 'clients-documents-panel__add-plus text-[1.45rem]',
+          actionButtonStripTitle: true,
+          handleActionButtonClick() { openRegionDocumentsPicker(clientsListStore.selectedRegionIdent); }
+        }"
+      >
+        <div data-iku-partial-key="shared-action-button"></div>
+      </div>
+    </div>
+
+    <input
+      x-ref="regionDocumentsInput"
+      type="file"
+      class="clients-visually-hidden"
+      multiple
+      @change="handleRegionDocumentsSelected($event)"
+    />
+
+    <div class="clients-map-files-dock__body" x-show="(selectedRegionDocuments || []).length" x-cloak>
+      <div class="clients-map-files-dock__scroller">
+        <div class="clients-map-files-dock__track">
+          <template x-for="documentItem in (selectedRegionDocuments || [])" :key="documentItem.id">
+            <div
+              class="clients-documents-item"
+              :class="{ 'clients-documents-item--uploading': documentItem.isUploading, 'clients-documents-item--upload-complete': documentItem.isUploadComplete }"
+              :style="(documentItem.uploadProgress || 0) > 0 ? { '--file-upload-progress': (documentItem.uploadProgress || 0) + '%' } : null"
+              :title="[documentItem.name, documentItem.category].filter(Boolean).join(' / ')"
+            >
+              <button
+                type="button"
+                class="clients-documents-item__main"
+                :disabled="documentItem.isUploading"
+                :aria-label="[documentItem.name, documentItem.category].filter(Boolean).join(' / ')"
+                @click.stop.prevent="downloadRegionDocument(documentItem, selectedRegionLabel)"
+              >
+                <svg class="clients-documents-item__icon-image" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path d="M18 6h20l12 12v40a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                  <path d="M38 6v12h12" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                  <path d="M24 32h16M24 40h16M24 48h10" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                </svg>
+                <span class="clients-documents-item__label" x-text="documentItem.name"></span>
+              </button>
+              <button
+                type="button"
+                class="clients-documents-item__remove ui-remove-button"
+                :class="{ 'opacity-0 pointer-events-none': documentItem.isUploading }"
+                aria-label="Удалить файл"
+                data-strip-title
+                title="Удалить файл"
+                @click.stop="removeRegionDocument(clientsListStore.selectedRegionIdent, documentItem)"
+              ></button>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="clients-region-panel__empty clients-map-files-dock__empty"
+      x-show="!(selectedRegionDocuments || []).length"
+      x-cloak
+      x-data="{ emptyStateTitle: 'Файлы пока не добавлены', emptyStateDescription: '' }"
+    >
+      <div data-iku-partial-key="shared-empty-state"></div>
+    </div>
+  </section>
+</section>

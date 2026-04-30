@@ -1,0 +1,10 @@
+            <div class="clients-layout" :class="{ 'clients-layout--returning': clientProfileStore.clientsProfileReturnTransitioning }" x-show="!isClientProfileVisible" x-cloak>
+              <div class="clients-layout__top">
+                <section class="clients-regions" aria-label="Карта клиентов по регионам">
+                  <div data-iku-partial-key="clients-map-card"></div>
+                </section>
+              </div>
+
+              <div data-iku-partial-key="clients-data-block"></div>
+            </div>
+          </div>
