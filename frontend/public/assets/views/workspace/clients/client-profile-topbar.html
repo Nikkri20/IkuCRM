@@ -1,0 +1,29 @@
+<div class="client-profile-view__topbar ui-panel-header">
+  <div class="client-profile-view__topbar-main">
+    <button
+      type="button"
+      class="ui-action-button client-profile-view__back"
+      data-testid="client-profile-back-button"
+      aria-label="Назад к списку клиентов"
+      title="Назад к списку клиентов"
+      @click="closeClientProfile()"
+    >
+      <svg class="client-profile-view__back-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15 6 9 12l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <h1>Профиль клиента</h1>
+  </div>
+
+  <div class="client-profile-view__topbar-actions flex items-center justify-end gap-2">
+    <button
+      type="button"
+      class="ui-remove-button client-profile-view__delete h-11 w-11 shrink-0 rounded-xl"
+      aria-label="Удалить клиента"
+      data-strip-title
+      data-testid="client-delete-button"
+      title="Удалить клиента"
+      @click="deleteSelectedClient()"
+    ></button>
+  </div>
+</div>

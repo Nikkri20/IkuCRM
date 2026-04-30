@@ -1,0 +1,89 @@
+<aside class="client-profile-files client-profile-side-panel" aria-label="Файлы клиента">
+  <div class="client-profile-files__header client-profile-side-panel__header ui-panel-header">
+    <div
+      class="client-profile-files__title-wrap"
+      x-data="{
+        get filesPanelMeta() { return selectedClientDocumentCount + ' / ' + documentsStore.maxClientDocuments; }
+      }"
+    >
+      <div class="client-profile-side-panel__title-wrap">
+        <span class="clients-map-panel__eyebrow">Файлы клиента</span>
+        <span class="client-profile-files__meta client-profile-side-panel__meta" x-text="filesPanelMeta"></span>
+      </div>
+    </div>
+
+    <div
+      x-data="{
+        panelActionsClass: 'client-profile-side-panel__actions',
+        actionButtonClass: 'client-profile-files__add client-profile-side-panel__action h-11 w-11 shrink-0 rounded-xl px-0',
+        get actionButtonDisabled() { return !canUploadClientDocuments || isClientDocumentsUploading; },
+        actionButtonLabel: 'Добавить файл клиента',
+        actionButtonTitle: 'Добавить файл клиента',
+        actionButtonGlyph: '+',
+        actionButtonGlyphClass: 'text-[1.45rem]',
+        actionButtonStripTitle: false,
+        handleActionButtonClick() { openClientDocumentsPicker(clientProfileStore.selectedClientId); }
+      }"
+    >
+      <div data-iku-partial-key="shared-panel-actions"></div>
+    </div>
+  </div>
+
+  <input
+    x-ref="clientDocumentsInput"
+    type="file"
+    class="clients-visually-hidden"
+    multiple
+    @change="handleClientDocumentsSelected($event)"
+  />
+
+  <div class="client-profile-files__body client-profile-side-panel__body client-profile-side-panel__body--center" x-show="(typeof selectedClientDocuments !== 'undefined' ? selectedClientDocuments : []).length" x-cloak>
+    <div class="client-profile-files__grid">
+      <template x-for="documentItem in (typeof selectedClientDocuments !== 'undefined' ? selectedClientDocuments : [])" :key="documentItem.id">
+        <div
+          class="clients-documents-item client-profile-files__item"
+          :class="{ 'clients-documents-item--uploading': documentItem.isUploading, 'clients-documents-item--upload-complete': documentItem.isUploadComplete }"
+          :style="(documentItem.uploadProgress || 0) > 0 ? { '--file-upload-progress': (documentItem.uploadProgress || 0) + '%' } : null"
+          :title="[documentItem.name, documentItem.category].filter(Boolean).join(' / ')"
+        >
+          <button
+            type="button"
+            class="clients-documents-item__main"
+            :disabled="documentItem.isUploading"
+            :aria-label="[documentItem.name, documentItem.category].filter(Boolean).join(' / ')"
+            :title="[documentItem.name, documentItem.category].filter(Boolean).join(' / ')"
+            @click.stop.prevent="downloadClientDocument(documentItem, typeof selectedClientProfile !== 'undefined' ? selectedClientProfile?.fullName : '')"
+          >
+            <svg class="clients-documents-item__icon-image" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M18 6h20l12 12v40a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+              <path d="M38 6v12h12" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+              <path d="M24 32h16M24 40h16M24 48h10" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+            </svg>
+            <span class="clients-documents-item__label" x-text="documentItem.name"></span>
+          </button>
+
+          <button
+            type="button"
+            class="clients-documents-item__remove ui-remove-button"
+            :class="{ 'opacity-0 pointer-events-none': documentItem.isUploading }"
+            aria-label="Удалить файл клиента"
+            title="Удалить файл клиента"
+            @click.stop="removeClientDocument(clientProfileStore.selectedClientId, documentItem)"
+          ></button>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <div
+    class="client-profile-files__empty client-profile-side-panel__empty clients-region-panel__empty"
+    x-show="!(typeof selectedClientDocuments !== 'undefined' ? selectedClientDocuments : []).length"
+    x-cloak
+    x-data="{
+      emptyStateTitle: 'Файлов пока нет',
+      emptyStateDescription: 'Загрузи документы клиента в этот блок.'
+    }"
+  >
+    <div data-iku-partial-key="shared-empty-state"></div>
+  </div>
+</aside>

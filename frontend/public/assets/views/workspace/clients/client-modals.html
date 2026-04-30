@@ -1,0 +1,19 @@
+    <div class="client-create-backdrop" x-show="createClientStore.isCreateClientOpen" x-cloak x-transition.opacity>
+      <section class="client-create-modal" data-testid="client-create-modal" role="dialog" aria-modal="true" aria-labelledby="client-create-title">
+        <button type="button" class="ui-remove-button client-create-modal__close" aria-label="Закрыть" title="Закрыть" @click="closeCreateClientModal()"></button>
+
+        <div class="client-create-modal__body">
+          <div data-iku-partial-key="create-client-form"></div>
+
+          <div class="client-create-modal__bottom-grid">
+            <div data-iku-partial-key="create-client-lawyer-section"></div>
+            <div data-iku-partial-key="create-client-documents-section"></div>
+          </div>
+        </div>
+
+        <div class="client-create-modal__actions">
+          <button type="button" class="ui-button ui-button--surface" data-testid="client-create-cancel-button" @click="closeCreateClientModal()">Отмена</button>
+          <button type="button" class="ui-button ui-button--primary" data-testid="client-create-save-button" :disabled="!canSaveNewClient" @click="saveNewClient()">Сохранить клиента</button>
+        </div>
+      </section>
+    </div>

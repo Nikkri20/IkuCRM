@@ -1,0 +1,62 @@
+<aside class="client-profile-tasks client-profile-side-panel" aria-label="Задачи клиента">
+  <div class="client-profile-tasks__header client-profile-side-panel__header ui-panel-header">
+    <div
+      x-data="{
+        get tasksPanelMeta() { return selectedClientTasks.length; }
+      }"
+    >
+      <div class="client-profile-side-panel__title-wrap">
+        <span class="clients-map-panel__eyebrow">Задачи по клиенту</span>
+        <span class="client-profile-side-panel__meta" x-text="tasksPanelMeta"></span>
+      </div>
+    </div>
+
+    <div
+      x-data="{
+        panelActionsClass: 'client-profile-side-panel__actions',
+        actionButtonClass: 'client-profile-side-panel__action h-11 w-11 shrink-0 rounded-xl px-0',
+        actionButtonDisabled: false,
+        actionButtonLabel: 'Добавить задачу клиента',
+        actionButtonTitle: 'Добавить задачу клиента',
+        actionButtonGlyph: '+',
+        actionButtonGlyphClass: 'text-[1.45rem]',
+        actionButtonStripTitle: false,
+        actionButtonTestId: 'client-task-add-button',
+        handleActionButtonClick() { openCreateClientTaskModal(clientProfileStore.selectedClientId); }
+      }"
+    >
+      <div data-iku-partial-key="shared-panel-actions"></div>
+    </div>
+  </div>
+
+  <div class="client-profile-tasks__body client-profile-side-panel__body" x-show="selectedClientTasks.length" x-cloak>
+    <div class="client-profile-tasks__list">
+      <template x-for="taskItem in selectedClientTasks" :key="taskItem.id">
+        <button type="button" class="client-task-card" :class="{ 'client-task-card--completed': taskItem.isCompleted }" data-testid="client-task-card" @click="openEditClientTaskModal(taskItem.id)">
+          <div class="client-task-card__head">
+            <strong x-text="taskItem.title"></strong>
+            <span x-text="taskItem.dueDateLabel"></span>
+          </div>
+          <p x-text="taskItem.descriptionPreview"></p>
+          <div class="client-task-card__meta">
+            <span x-show="taskItem.isCompleted" x-cloak class="task-completed-badge">Завершено</span>
+            <span x-show="taskItem.lawyerName && !taskItem.isCompleted" x-cloak x-text="taskItem.lawyerName"></span>
+            <span x-show="taskItem.attachmentCount" x-cloak x-text="'Файлов ' + taskItem.attachmentCount"></span>
+          </div>
+        </button>
+      </template>
+    </div>
+  </div>
+
+  <div
+    class="client-profile-tasks__empty client-profile-side-panel__empty"
+    x-show="!selectedClientTasks.length"
+    x-cloak
+    x-data="{
+      emptyStateTitle: 'Задач пока нет',
+      emptyStateDescription: 'Добавь ближайший шаг по клиенту, дату и нужные документы.'
+    }"
+  >
+    <div data-iku-partial-key="shared-empty-state"></div>
+  </div>
+</aside>

@@ -1,0 +1,131 @@
+<aside
+  class="client-profile-field--lawyer client-profile-side-panel"
+  :class="{ 'client-profile-field--lawyer-menu-open': isClientLawyerMenuOpen }"
+  aria-label="Юрист клиента"
+  @click.outside="closeClientLawyerMenu()"
+>
+  <div class="client-profile-side-panel__header ui-panel-header">
+    <div class="client-profile-side-panel__title-wrap">
+      <span class="clients-map-panel__eyebrow">Юрист</span>
+    </div>
+  </div>
+
+  <div class="client-profile-side-panel__body client-profile-side-panel__body--stack">
+    <div class="relative">
+      <div
+        class="client-profile-lawyer-row"
+        :class="{ 'border-dashed text-ink-muted': !selectedClientLawyer }"
+      >
+        <button
+          type="button"
+          class="client-profile-lawyer-row__select"
+          data-testid="client-profile-lawyer-trigger"
+          :aria-expanded="isClientLawyerMenuOpen.toString()"
+          @click="toggleClientLawyerMenu()"
+        >
+          <span class="account-avatar" x-show="selectedClientLawyer" x-cloak aria-hidden="true">
+            <img
+              x-show="selectedClientLawyer?.avatarUrl"
+              x-cloak
+              :src="selectedClientLawyer?.avatarUrl"
+              alt=""
+              class="account-avatar__image"
+            />
+            <span x-show="selectedClientLawyer && !selectedClientLawyer.avatarUrl" x-cloak x-text="selectedClientLawyer?.fullName?.charAt(0)"></span>
+          </span>
+
+          <span class="client-profile-lawyer-row__text">
+            <strong class="truncate text-base font-black text-ink" x-text="selectedClientLawyer?.fullName || 'Не назначен'"></strong>
+            <span
+              class="client-profile-lawyer-role"
+              :class="selectedClientLawyer?.isRegional ? 'client-profile-lawyer-role--regional' : 'client-profile-lawyer-role--default'"
+              x-show="selectedClientLawyer"
+              x-cloak
+              x-text="selectedClientLawyer?.isRegional ? 'Региональный юрист' : 'Юрист'"
+            ></span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="client-profile-lawyer-open"
+          x-show="selectedClientLawyer"
+          x-cloak
+          aria-label="Открыть юриста"
+          title="Открыть юриста"
+          @click.stop="openLawyerFromClientProfile(selectedClientLawyer?.id)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 5h10v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M19 5 8 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M15 19H5V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      <section
+        class="client-profile-lawyer-menu absolute inset-x-0 bottom-[calc(100%+0.75rem)] z-20 rounded-2xl border border-line bg-panel p-4 shadow-xl shadow-slate-950/10"
+        x-show="isClientLawyerMenuOpen"
+        x-cloak
+        role="dialog"
+        aria-label="Выбор юриста"
+        data-testid="client-profile-lawyer-menu"
+        @click.stop
+        @keydown.escape.window="closeClientLawyerMenu()"
+      >
+        <div class="client-profile-lawyer-menu__header mb-3 flex items-center justify-between gap-3">
+          <span class="clients-map-panel__eyebrow">Юристы</span>
+
+          <button
+            type="button"
+            class="ui-remove-button client-profile-lawyer-menu__close"
+            aria-label="Закрыть выбор юриста"
+            title="Закрыть выбор юриста"
+            @click="closeClientLawyerMenu()"
+          ></button>
+        </div>
+
+        <div class="client-profile-lawyer-menu__list grid gap-2">
+          <template x-for="lawyer in clientLawyerOptions" :key="lawyer.id">
+            <div
+              class="client-profile-lawyer-option flex items-center gap-3 rounded-2xl border border-line bg-canvas/50 px-3 py-3 text-left transition hover:border-brand/30 hover:bg-brand/5"
+              :class="{ 'border-brand bg-brand/10': selectedClientLawyer?.id === lawyer.id }"
+              data-testid="client-profile-lawyer-option"
+            >
+              <button
+                type="button"
+                class="client-profile-lawyer-option__select"
+                @click="assignLawyerToSelectedClient(lawyer.id)"
+              >
+                <span class="account-avatar h-10 w-10" aria-hidden="true">
+                  <img x-show="lawyer.avatarUrl" x-cloak :src="lawyer.avatarUrl" alt="" class="account-avatar__image" />
+                  <span x-show="!lawyer.avatarUrl" x-cloak x-text="lawyer.fullName.charAt(0)"></span>
+                </span>
+                <span class="min-w-0 flex-1 truncate text-sm font-black text-ink" x-text="lawyer.fullName"></span>
+                <span
+                  class="client-profile-lawyer-role shrink-0"
+                  :class="lawyer.isRegional ? 'client-profile-lawyer-role--regional' : 'client-profile-lawyer-role--default'"
+                  x-text="lawyer.isRegional ? 'Региональный юрист' : 'Юрист'"
+                ></span>
+              </button>
+
+              <button
+                type="button"
+                class="client-profile-lawyer-open client-profile-lawyer-open--option"
+                aria-label="Открыть юриста"
+                title="Открыть юриста"
+                @click.stop="openLawyerFromClientProfile(lawyer.id)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M9 5h10v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M19 5 8 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                  <path d="M15 19H5V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+          </template>
+        </div>
+      </section>
+    </div>
+  </div>
+</aside>

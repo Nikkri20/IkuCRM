@@ -1,0 +1,167 @@
+<article class="client-profile-card ui-surface-card" :class="{ 'client-profile-card--editing': isClientProfileEditing }">
+  <div class="client-profile-card__header ui-panel-header">
+    <div class="client-profile-card__identity">
+      <button
+        type="button"
+        class="account-avatar account-avatar--large client-profile-card__avatar client-profile-card__avatar-button"
+        :class="{ 'account-avatar-upload client-profile-card__avatar-button--editable': isClientProfileEditing }"
+        aria-label="Загрузить фото клиента"
+        title="Загрузить фото клиента"
+        @click="if (isClientProfileEditing) { $refs.clientProfileAvatarInput?.click() }"
+      >
+        <input
+          x-ref="clientProfileAvatarInput"
+          type="file"
+          accept="image/*"
+          hidden
+          :disabled="!isClientProfileEditing"
+          @change="uploadSelectedClientAvatar($event)"
+        />
+        <img
+          x-show="(clientProfileStore.selectedClientAvatarDraft || (typeof selectedClientProfile !== 'undefined' ? selectedClientProfile?.avatarUrl : ''))"
+          x-cloak
+          :src="clientProfileStore.selectedClientAvatarDraft || (typeof selectedClientProfile !== 'undefined' ? selectedClientProfile?.avatarUrl : '')"
+          alt=""
+          class="account-avatar__image"
+        />
+        <span
+          x-show="!(clientProfileStore.selectedClientAvatarDraft || (typeof selectedClientProfile !== 'undefined' ? selectedClientProfile?.avatarUrl : ''))"
+          x-cloak
+          x-text="typeof selectedClientProfile !== 'undefined' && selectedClientProfile ? selectedClientProfile.fullName.charAt(0) : ''"
+        ></span>
+        <span class="account-avatar-upload__overlay" x-show="isClientProfileEditing" x-cloak aria-hidden="true"></span>
+      </button>
+
+      <div class="client-profile-card__identity-text">
+        <template x-if="!isClientProfileEditing">
+          <h2 data-testid="client-profile-title" x-text="typeof selectedClientProfile !== 'undefined' ? selectedClientProfile?.fullName : ''"></h2>
+        </template>
+        <template x-if="isClientProfileEditing">
+          <input
+            type="text"
+            class="ui-input client-profile-card__name-input"
+            data-testid="client-profile-input-fullName"
+            x-model.trim="clientProfileStore.clientProfileDraft.fullName"
+          />
+        </template>
+        <template x-if="!isClientProfileEditing">
+          <span
+            class="clients-status client-profile-status"
+            :class="`clients-status--${selectedClientStatusOption?.tone || 'new'}`"
+          >
+            <span x-text="selectedClientStatusOption?.label"></span>
+          </span>
+        </template>
+
+        <template x-if="isClientProfileEditing">
+          <div class="ui-dropdown client-profile-status-dropdown w-full max-w-[20rem]" :class="{ 'ui-dropdown--open': clientProfileStore.isClientProfileStatusMenuOpen }" @click.outside="closeClientProfileStatusMenu()">
+            <button
+              type="button"
+              class="ui-dropdown__trigger ui-select-trigger"
+              :aria-expanded="clientProfileStore.isClientProfileStatusMenuOpen.toString()"
+              @click="toggleClientProfileStatusMenu()"
+            >
+              <span
+                class="clients-status client-profile-status ui-select-value"
+                :class="`clients-status--${selectedClientStatusOption?.tone || 'new'}`"
+              >
+                <span x-text="selectedClientStatusOption?.label"></span>
+              </span>
+            </button>
+
+            <div class="ui-dropdown__panel ui-select-panel" x-show="clientProfileStore.isClientProfileStatusMenuOpen" x-cloak>
+              <div class="ui-dropdown__list ui-select-list">
+                <template x-for="option in statusOptions.filter((statusOption) => statusOption.value !== 'all')" :key="option.value">
+                  <button
+                    type="button"
+                    class="ui-dropdown__option ui-select-option"
+                    :class="[
+                      { 'ui-select-option--active': selectedClientStatusOption?.value === option.value }
+                    ]"
+                    @click="selectClientProfileStatus(option.value)"
+                  >
+                    <span class="clients-status-chip ui-status-chip" :class="`clients-status-chip--${option.tone || 'all'}`">
+                      <span class="clients-status-chip__label" x-text="option.label"></span>
+                    </span>
+                  </button>
+                </template>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <div class="client-profile-card__header-actions" x-show="!isClientProfileEditing" x-cloak>
+      <button
+        type="button"
+        class="ui-action-button ui-action-button--compact client-profile-card__edit"
+        data-testid="client-profile-edit-button"
+        aria-label="Редактировать клиента"
+        data-strip-title
+        title="Редактировать клиента"
+        @click="startClientProfileEdit()"
+      >
+        <span class="ui-action-button__glyph client-profile-view__edit-glyph" aria-hidden="true">&#9998;</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="client-profile-card__fields">
+    <template x-for="field in clientProfileFields" :key="field.key">
+      <div class="client-profile-field" x-bind:data-testid="'client-profile-field-' + field.key">
+        <span x-text="field.label"></span>
+        <template x-if="!isClientProfileEditing || !field.editable">
+          <div class="account-readonly" x-bind:data-testid="'client-profile-readonly-' + field.key" x-text="field.readValue"></div>
+        </template>
+        <template x-if="isClientProfileEditing && field.editable && field.key === 'regionName'">
+          <div
+            class="ui-dropdown client-profile-region-dropdown"
+            :class="{ 'ui-dropdown--open': clientProfileStore.isClientProfileRegionMenuOpen }"
+            @click.outside="closeClientProfileRegionMenu()"
+          >
+            <button
+              type="button"
+              class="ui-dropdown__trigger ui-select-trigger"
+              data-testid="client-profile-region-trigger"
+              :aria-expanded="clientProfileStore.isClientProfileRegionMenuOpen.toString()"
+              :disabled="isRegionLockedByRole"
+              @click="if (!isRegionLockedByRole) { toggleClientProfileRegionMenu() }"
+            >
+              <span class="ui-select-value" x-text="clientProfileStore.clientProfileDraft.regionName || selectedClientProfile?.regionName || 'Выберите область'"></span>
+            </button>
+
+            <div class="ui-dropdown__panel ui-select-panel" x-show="clientProfileStore.isClientProfileRegionMenuOpen && !isRegionLockedByRole" x-cloak>
+              <div class="ui-dropdown__list ui-select-list">
+                <template x-for="region in sortedRegionOptions" :key="region.ident">
+                  <button
+                    type="button"
+                    class="ui-dropdown__option ui-select-option"
+                    :class="{ 'ui-select-option--active': (clientProfileStore.clientProfileDraft.regionIdent || selectedClientProfile?.regionIdent) === region.ident }"
+                    data-testid="client-profile-region-option"
+                    @click="selectClientProfileRegion(region.ident)"
+                  >
+                    <span class="clients-region-option__name" x-text="region.name"></span>
+                    <span class="clients-region-option__count" x-text="region.clientCount"></span>
+                  </button>
+                </template>
+              </div>
+            </div>
+          </div>
+        </template>
+        <template x-if="isClientProfileEditing && field.editable && field.key !== 'regionName'">
+          <input :type="field.inputType" class="ui-input" x-bind:data-testid="'client-profile-input-' + field.key" x-model.trim="clientProfileStore.clientProfileDraft[field.key]" />
+        </template>
+      </div>
+    </template>
+  </div>
+
+  <template x-if="isClientProfileEditing">
+    <div class="client-profile-card__actions">
+      <div class="client-profile-card__actions-group">
+        <button type="button" class="ui-button ui-button--surface" data-testid="client-profile-cancel-button" @click="cancelClientProfileEdit()">Отмена</button>
+        <button type="button" class="ui-button ui-button--primary" data-testid="client-profile-save-button" @click="saveClientProfile()">Сохранить</button>
+      </div>
+    </div>
+  </template>
+</article>
