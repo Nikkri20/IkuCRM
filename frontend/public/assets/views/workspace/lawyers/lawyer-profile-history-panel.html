@@ -1,0 +1,47 @@
+<section class="lawyer-profile-panel lawyer-profile-history-panel">
+  <div class="lawyer-profile-panel__header">
+    <div class="lawyer-profile-panel__title-wrap">
+      <span class="clients-map-panel__eyebrow">История действий</span>
+      <strong x-text="(activeLawyerDetails?.activityEntries || []).length"></strong>
+    </div>
+  </div>
+
+  <div class="lawyer-profile-history-panel__list">
+    <template x-for="group in (activeLawyerDetails?.activityDateGroups || [])" :key="group.key">
+      <section class="activity-history-date-group lawyer-profile-history-group">
+        <div class="activity-history-date-group__label">
+          <span x-text="group.label"></span>
+        </div>
+
+        <div class="activity-history-date-group__list">
+          <template x-for="entry in group.entries" :key="entry.id">
+            <article class="activity-history-modal__item activity-history-entry lawyer-profile-history-entry">
+              <details class="activity-history-entry__details">
+                <summary class="activity-history-entry__summary">
+                  <span class="activity-history-entry__time" :title="entry.fullTimeLabel" :aria-label="entry.fullTimeLabel">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="8"/>
+                      <path d="M12 8v4l3 2"/>
+                    </svg>
+                    <span x-text="entry.timeBadgeLabel"></span>
+                  </span>
+                  <strong x-text="entry.summary"></strong>
+                  <svg class="activity-history-entry__chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </summary>
+                <div class="activity-history-entry__body">
+                  <p x-text="entry.details || entry.summary"></p>
+                </div>
+              </details>
+            </article>
+          </template>
+        </div>
+      </section>
+    </template>
+
+    <div class="lawyer-profile-panel__empty" x-show="!(activeLawyerDetails?.activityEntries || []).length" x-cloak>
+      Действий пока нет
+    </div>
+  </div>
+</section>

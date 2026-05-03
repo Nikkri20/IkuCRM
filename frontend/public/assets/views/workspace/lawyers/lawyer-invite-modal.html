@@ -1,0 +1,142 @@
+<div class="lawyers-invite-backdrop" x-show="isInviteLawyerOpen" x-cloak x-transition.opacity>
+  <section class="lawyers-invite-modal" data-testid="lawyer-invite-modal" role="dialog" aria-modal="true" aria-labelledby="lawyers-invite-title">
+    <div x-data="{ modalCloseLabel: 'Закрыть', modalCloseTitle: 'Закрыть', handleModalClose() { closeInviteLawyerModal(); } }">
+      <button type="button" class="account-modal__close" data-testid="lawyer-invite-close-button" :aria-label="modalCloseLabel" :title="modalCloseTitle" @click="handleModalClose()">&times;</button>
+    </div>
+
+    <template x-if="!inviteLawyerGeneratedLink">
+      <div class="lawyers-invite-modal__step">
+        <div class="lawyers-invite-modal__header">
+          <div class="account-modal__avatar-stack">
+            <label class="account-avatar account-avatar--large account-avatar-upload lawyers-invite-modal__avatar" aria-label="Загрузить фото юриста" title="Загрузить фото юриста">
+              <input type="file" accept="image/*" hidden @change="uploadInviteLawyerAvatar($event)" />
+              <img x-show="inviteLawyerAvatarDraft" x-cloak :src="inviteLawyerAvatarDraft" alt="" class="account-avatar__image" />
+              <span x-show="!inviteLawyerAvatarDraft" x-cloak x-text="((inviteLawyerDraft?.fullName || 'Ю')).charAt(0)"></span>
+              <span class="account-avatar-upload__overlay" aria-hidden="true"></span>
+            </label>
+            <button
+              type="button"
+              class="account-avatar-clear"
+              x-show="inviteLawyerAvatarDraft"
+              x-cloak
+              aria-label="Убрать фото юриста"
+              title="Убрать фото юриста"
+              @click="clearInviteLawyerAvatar()"
+            ></button>
+          </div>
+
+          <div class="lawyers-invite-modal__header-copy">
+            <p class="account-modal__eyebrow">Юристы</p>
+            <h2 id="lawyers-invite-title">Пригласить юриста</h2>
+            <p>Создаём ссылку-приглашение, а профиль сразу появляется в команде как новый участник.</p>
+          </div>
+        </div>
+
+        <div class="lawyers-invite-modal__content">
+          <div class="lawyers-invite-modal__fields">
+            <label class="client-profile-field">
+              <span>ФИО</span>
+              <input type="text" class="ui-input" data-testid="lawyer-invite-name-input" x-model.trim="inviteLawyerDraft.fullName" placeholder="Например, Мария Петрова" />
+            </label>
+
+            <label class="client-profile-field">
+              <span>Почта</span>
+              <input type="email" class="ui-input" data-testid="lawyer-invite-email-input" x-model.trim="inviteLawyerDraft.email" placeholder="maria.petrova@example.com" />
+            </label>
+          </div>
+
+          <div class="lawyers-invite-modal__role">
+            <label class="flex items-start gap-3 rounded-2xl border border-line bg-panel/70 px-3 py-3">
+              <input type="checkbox" class="peer sr-only" data-testid="lawyer-invite-regional-toggle" :checked="!!inviteLawyerDraft?.isRegional" @change="toggleInviteLawyerRegional()" />
+              <span class="mt-0.5 flex h-6 w-11 shrink-0 items-center rounded-full border border-line bg-canvas/70 p-1 transition peer-checked:border-brand/40 peer-checked:bg-brand/20" aria-hidden="true">
+                <span class="h-4 w-4 rounded-full bg-ink-muted transition peer-checked:translate-x-5 peer-checked:bg-brand"></span>
+              </span>
+              <span class="flex min-w-0 flex-1 flex-col gap-1">
+                <strong x-text="inviteLawyerDraft?.isRegional ? 'Региональный юрист' : 'Юрист команды'"></strong>
+                <small x-text="inviteLawyerDraft?.isRegional ? 'Сразу можно выбрать регионы и потом назначать подчинение' : 'Работает с клиентами без регионального блока'"></small>
+              </span>
+            </label>
+          </div>
+
+          <div class="lawyers-invite-modal__regions" x-show="inviteLawyerDraft?.isRegional" x-cloak>
+            <div class="lawyers-invite-modal__section-heading">
+              <span>Регионы ответственности</span>
+              <small>Можно выбрать несколько</small>
+            </div>
+
+            <div class="flex min-h-0 flex-col gap-3">
+              <label class="ui-select-search">
+                <input
+                  type="search"
+                  class="ui-input ui-select-search-input"
+                  placeholder="Найти область..."
+                  x-model.debounce.120ms="inviteLawyerRegionQuery"
+                />
+              </label>
+
+              <div class="min-h-0">
+                <div class="grid grid-cols-1 gap-2 tablet:grid-cols-2">
+                  <template x-for="region in (inviteLawyerFilteredRegionOptions || [])" :key="region.ident">
+                    <button
+                      type="button"
+                      class="ui-select-option min-h-11 justify-start rounded-2xl border border-line bg-canvas/50 px-3 py-2 text-sm font-bold text-ink"
+                      data-testid="lawyer-invite-region-option"
+                      :class="{ 'ui-select-option--active': (inviteLawyerDraft?.regionIdents || []).includes(region.ident) }"
+                      @click="toggleInviteLawyerRegion(region.ident)"
+                    >
+                      <span x-text="region.name"></span>
+                    </button>
+                  </template>
+                </div>
+
+                <div class="rounded-xl border border-dashed border-line bg-canvas/40 px-3 py-4 text-center text-sm font-semibold text-ink-muted" x-show="!(inviteLawyerFilteredRegionOptions || []).length" x-cloak>
+                  Ничего не найдено
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lawyers-invite-modal__actions">
+          <button type="button" class="ui-button ui-button--surface" data-testid="lawyer-invite-cancel-button" @click="closeInviteLawyerModal()">Отмена</button>
+          <button type="button" class="ui-button ui-button--primary" data-testid="lawyer-invite-create-button" :disabled="!inviteLawyerCanSave" @click="saveInvitedLawyer()">Создать приглашение</button>
+        </div>
+      </div>
+    </template>
+
+    <template x-if="inviteLawyerGeneratedLink">
+      <div class="lawyers-invite-modal__step lawyers-invite-modal__step--success">
+        <div class="lawyers-invite-modal__success-copy">
+          <p class="account-modal__eyebrow">Приглашение готово</p>
+          <h2>Юрист добавлен в команду</h2>
+          <p>
+            Профиль уже появился в списке юристов.
+            Ниже ссылка приглашения, которую позже можно будет отправлять на почту.
+          </p>
+        </div>
+
+        <div class="lawyers-invite-modal__link-box">
+          <span class="lawyers-invite-modal__link" data-testid="lawyer-invite-link" x-text="inviteLawyerGeneratedLink"></span>
+          <button type="button" class="ui-button ui-button--surface ui-button--sm" @click="copyInviteLawyerLink()" x-text="inviteLawyerLinkCopied ? 'Скопировано' : 'Копировать ссылку'"></button>
+        </div>
+
+        <div class="lawyers-invite-modal__result-card" data-testid="lawyer-invite-result-card" x-show="invitedLawyerResult" x-cloak>
+          <span class="account-avatar lawyers-invite-modal__result-avatar" aria-hidden="true">
+            <img x-show="invitedLawyerResult?.avatarUrl" x-cloak :src="invitedLawyerResult?.avatarUrl" alt="" class="account-avatar__image" />
+            <span x-show="!invitedLawyerResult?.avatarUrl" x-cloak x-text="invitedLawyerResult ? (invitedLawyerResult.fullName || '').charAt(0) : ''"></span>
+          </span>
+
+          <div class="lawyers-invite-modal__result-meta">
+            <strong x-text="invitedLawyerResult?.fullName"></strong>
+            <span x-text="invitedLawyerResult?.email"></span>
+          </div>
+        </div>
+
+        <div class="lawyers-invite-modal__actions">
+          <button type="button" class="ui-button ui-button--surface" data-testid="lawyer-invite-again-button" @click="openInviteLawyerModal()">Пригласить ещё</button>
+          <button type="button" class="ui-button ui-button--primary" data-testid="lawyer-invite-open-card-button" @click="viewInvitedLawyerCard()">Открыть карточку юриста</button>
+        </div>
+      </div>
+    </template>
+  </section>
+</div>

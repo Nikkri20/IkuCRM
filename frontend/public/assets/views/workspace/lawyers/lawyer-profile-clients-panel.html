@@ -1,0 +1,68 @@
+<aside class="lawyer-profile-panel lawyer-profile-clients-panel" x-data="{ isAddingClients: false }">
+  <div class="lawyer-profile-panel__header">
+    <div class="lawyer-profile-panel__title-wrap">
+      <span class="clients-map-panel__eyebrow">Клиенты</span>
+      <strong x-text="(activeLawyerDetails?.directClients || []).length"></strong>
+    </div>
+    <div class="lawyer-profile-panel__header-actions">
+      <button type="button" class="lawyer-profile-panel__add" @click="isAddingClients = !isAddingClients" :aria-expanded="isAddingClients.toString()">+</button>
+    </div>
+  </div>
+
+  <div class="lawyer-profile-assignment-backdrop" x-show="isAddingClients" x-cloak x-transition.opacity>
+    <section class="lawyer-profile-assignment-modal" @click.outside="isAddingClients = false">
+      <header class="lawyer-profile-assignment-modal__header">
+        <div>
+          <span class="clients-map-panel__eyebrow">Клиенты юриста</span>
+          <strong x-text="activeLawyerDetails?.fullName"></strong>
+        </div>
+        <button type="button" class="ui-remove-button" aria-label="Закрыть" @click="isAddingClients = false"></button>
+      </header>
+
+      <div class="lawyer-profile-picker">
+        <template x-for="client in getSelectableClientOptions(activeLawyerDetails?.id)" :key="client.id">
+          <button
+            type="button"
+            class="lawyer-profile-picker__row"
+            :class="{ 'lawyer-profile-picker__row--active': client.isSelected, 'lawyer-profile-picker__row--disabled': client.isUnavailable }"
+            :disabled="client.isUnavailable"
+            @click="toggleClientAssignment(activeLawyerDetails?.id, client.id)"
+          >
+            <span>
+              <strong x-text="client.fullName"></strong>
+              <small x-text="client.isUnavailable ? `У ${client.assignedLawyerName}` : client.statusLabel"></small>
+            </span>
+            <b x-text="client.isUnavailable ? 'занят' : (client.isSelected ? 'убрать' : 'добавить')"></b>
+          </button>
+        </template>
+      </div>
+    </section>
+  </div>
+
+  <div class="lawyer-profile-panel__list">
+    <template x-for="client in (activeLawyerDetails?.directClients || [])" :key="client.id">
+      <div class="lawyer-profile-client-row">
+        <span class="lawyer-profile-client-row__copy">
+          <strong x-text="client.fullName"></strong>
+          <span
+            class="clients-status"
+            :class="`clients-status--${client.statusTone || 'new'}`"
+            x-text="client.statusLabel"
+          ></span>
+        </span>
+        <button type="button" class="lawyer-profile-row-remove" @click.stop="unassignClientFromLawyer(activeLawyerDetails?.id, client.id)" aria-label="Убрать клиента">×</button>
+        <button type="button" class="lawyer-profile-row-open" @click.stop="closeLawyerDetails(); openClientProfileFromLawyer(client.id)" aria-label="Открыть клиента" title="Открыть клиента">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 5h10v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M19 5 8 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M15 19H5V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </template>
+
+    <div class="lawyer-profile-panel__empty" x-show="!(activeLawyerDetails?.directClients || []).length" x-cloak>
+      Клиентов пока нет
+    </div>
+  </div>
+</aside>

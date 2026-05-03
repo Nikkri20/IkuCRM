@@ -1,0 +1,7 @@
+        <template x-if="currentTab === 'lawyers'">
+          <div class="lawyers-page" :class="{ 'lawyers-page--profile-open': activeLawyerDetails }">
+            <div data-iku-partial-key="lawyer-profile-view"></div>
+            <div data-iku-partial-key="lawyers-board" x-show="!activeLawyerDetails" x-cloak></div>
+            <div data-iku-partial-key="lawyers-task-modal"></div>
+          </div>
+        </template>

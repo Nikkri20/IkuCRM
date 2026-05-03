@@ -1,0 +1,95 @@
+<aside class="lawyer-profile-panel lawyer-profile-team-panel" x-data="{ isAddingTeam: false }">
+  <div class="lawyer-profile-panel__header">
+    <div class="lawyer-profile-panel__title-wrap">
+      <span class="clients-map-panel__eyebrow" x-text="activeLawyerDetails?.isRegional ? 'Команда' : 'Куратор'"></span>
+      <strong x-show="activeLawyerDetails?.isRegional" x-cloak x-text="(activeLawyerDetails?.subordinateLawyers || []).length"></strong>
+    </div>
+    <div class="lawyer-profile-panel__header-actions" x-show="activeLawyerDetails?.isRegional" x-cloak>
+      <button type="button" class="lawyer-profile-panel__add" data-testid="lawyer-team-add-button" @click="isAddingTeam = !isAddingTeam" :aria-expanded="isAddingTeam.toString()">+</button>
+    </div>
+  </div>
+
+  <div class="lawyer-profile-assignment-backdrop" x-show="isAddingTeam" x-cloak x-transition.opacity>
+    <section class="lawyer-profile-assignment-modal" @click.outside="isAddingTeam = false">
+      <header class="lawyer-profile-assignment-modal__header">
+        <div>
+          <span class="clients-map-panel__eyebrow">Команда юриста</span>
+          <strong x-text="activeLawyerDetails?.fullName"></strong>
+        </div>
+        <button type="button" class="ui-remove-button" aria-label="Закрыть" @click="isAddingTeam = false"></button>
+      </header>
+
+      <div class="lawyer-profile-picker">
+        <template x-for="lawyer in getSelectableSubordinateOptions(activeLawyerDetails?.id)" :key="lawyer.id">
+          <button
+            type="button"
+            class="lawyer-profile-picker__row"
+            data-testid="lawyer-subordinate-option"
+            :class="{ 'lawyer-profile-picker__row--active': lawyer.isSelected, 'lawyer-profile-picker__row--disabled': lawyer.isUnavailable }"
+            :disabled="lawyer.isUnavailable"
+            @click="toggleSubordinateLawyer(activeLawyerDetails?.id, lawyer.id)"
+          >
+            <span>
+              <strong x-text="lawyer.fullName"></strong>
+              <small x-text="lawyer.isUnavailable ? `У ${lawyer.assignedManagerName}` : 'Юрист'"></small>
+            </span>
+            <b x-text="lawyer.isUnavailable ? 'занят' : (lawyer.isSelected ? 'убрать' : 'добавить')"></b>
+          </button>
+        </template>
+      </div>
+    </section>
+  </div>
+
+  <div class="lawyer-profile-panel__list" x-show="activeLawyerDetails?.isRegional" x-cloak>
+    <template x-for="lawyer in (activeLawyerDetails?.subordinateLawyers || [])" :key="lawyer.id">
+      <div class="lawyer-profile-client-row">
+        <span class="account-avatar lawyer-profile-team-panel__avatar" aria-hidden="true">
+          <img x-show="lawyer.avatarUrl" x-cloak :src="lawyer.avatarUrl" alt="" class="account-avatar__image" />
+          <span x-show="!lawyer.avatarUrl" x-cloak x-text="lawyer.fullName.charAt(0)"></span>
+        </span>
+        <span class="lawyer-profile-client-row__copy">
+          <strong x-text="lawyer.fullName"></strong>
+          <span>Юрист</span>
+        </span>
+        <button type="button" class="lawyer-profile-row-remove" @click.stop="removeSubordinateLawyer(activeLawyerDetails?.id, lawyer.id)" aria-label="Убрать юриста">×</button>
+        <button type="button" class="lawyer-profile-row-open" @click.stop="openLawyerProfileFromLawyer(lawyer.id)" aria-label="Открыть юриста" title="Открыть юриста">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 5h10v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M19 5 8 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M15 19H5V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </template>
+
+    <div class="lawyer-profile-panel__empty" x-show="!(activeLawyerDetails?.subordinateLawyers || []).length" x-cloak>
+      В команде пока никого нет
+    </div>
+  </div>
+
+  <div class="lawyer-profile-team-panel__manager" x-show="!activeLawyerDetails?.isRegional" x-cloak>
+    <template x-if="activeLawyerDetails?.managerLawyer">
+      <div class="lawyer-profile-client-row">
+        <span class="account-avatar lawyer-profile-team-panel__avatar" aria-hidden="true">
+          <img x-show="activeLawyerDetails.managerLawyer.avatarUrl" x-cloak :src="activeLawyerDetails.managerLawyer.avatarUrl" alt="" class="account-avatar__image" />
+          <span x-show="!activeLawyerDetails.managerLawyer.avatarUrl" x-cloak x-text="activeLawyerDetails.managerLawyer.fullName.charAt(0)"></span>
+        </span>
+        <span class="lawyer-profile-client-row__copy">
+          <strong x-text="activeLawyerDetails.managerLawyer.fullName"></strong>
+          <span>Региональный юрист</span>
+        </span>
+        <button type="button" class="lawyer-profile-row-open" @click.stop="openLawyerProfileFromLawyer(activeLawyerDetails.managerLawyer.id)" aria-label="Открыть юриста" title="Открыть юриста">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 5h10v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M19 5 8 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M15 19H5V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </template>
+
+    <div class="lawyer-profile-panel__empty" x-show="!activeLawyerDetails?.managerLawyer" x-cloak>
+      Куратор не назначен
+    </div>
+  </div>
+</aside>

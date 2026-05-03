@@ -1,0 +1,204 @@
+          <div class="lawyers-page__heading">
+            <h1>Юристы</h1>
+          </div>
+
+          <div class="flex min-h-0 flex-1 flex-col gap-3 rounded-card border border-line bg-panel p-3 shadow-sm">
+            <div class="ui-toolbar-row lawyers-page__toolbar flex-wrap">
+              <div class="inline-flex h-14 shrink-0 items-center gap-3 rounded-2xl border border-line bg-brand px-4 text-white shadow-sm">
+                <span class="text-xs font-black uppercase text-white/75" style="letter-spacing:0.06em">Юристов</span>
+                <span class="text-base font-black leading-none" x-text="(filteredLawyersWithStats || []).length"></span>
+              </div>
+
+              <label class="flex min-w-[14rem] flex-1">
+                <input
+                  type="search"
+                  class="ui-input h-14 rounded-2xl bg-canvas/70"
+                  data-testid="lawyers-search-input"
+                  placeholder="Поиск по юристам, клиентам или регионам..."
+                  x-model.debounce.120ms="lawyerBoardSearchQuery"
+                  @input.debounce.120ms="resetLawyersPagination()"
+                />
+              </label>
+
+              <div
+                class="ui-dropdown w-full max-w-[18rem]"
+                :class="{ 'ui-dropdown--open': isLawyerBoardRegionMenuOpen }"
+                @click.outside="closeLawyerBoardRegionMenu()"
+              >
+                <button
+                  type="button"
+                  class="ui-dropdown__trigger ui-select-trigger ui-select-trigger--lg"
+                  data-testid="lawyers-region-trigger"
+                  @click="toggleLawyerBoardRegionMenu()"
+                >
+                  <span class="ui-dropdown__trigger-label ui-select-trigger-label" x-text="lawyerBoardSelectedRegionLabel"></span>
+                </button>
+
+                <div class="ui-dropdown__panel ui-select-panel" x-show="isLawyerBoardRegionMenuOpen" x-cloak>
+                  <label class="ui-select-search">
+                    <input
+                      type="search"
+                      class="ui-input ui-select-search-input"
+                      placeholder="Найти область..."
+                      x-model.debounce.120ms="lawyerBoardRegionQuery"
+                    />
+                  </label>
+
+                  <div class="ui-dropdown__list ui-select-list">
+                    <button
+                      type="button"
+                      class="ui-dropdown__option ui-select-option ui-select-option--between"
+                      data-testid="lawyers-region-option"
+                      :class="{ 'ui-select-option--active': lawyerBoardEffectiveRegionIdent === 'all' }"
+                      @click="selectLawyerBoardRegion('all')"
+                    >
+                      <span class="clients-region-option__name">Все области</span>
+                      <span class="clients-region-option__count" x-text="(lawyers || []).length"></span>
+                    </button>
+
+                    <template x-for="regionOption in lawyerBoardFilteredRegionOptions" :key="regionOption.ident">
+                      <button
+                        type="button"
+                        class="ui-dropdown__option ui-select-option ui-select-option--between"
+                        data-testid="lawyers-region-option"
+                        :class="{ 'ui-select-option--active': lawyerBoardEffectiveRegionIdent === regionOption.ident }"
+                        @click="selectLawyerBoardRegion(regionOption.ident)"
+                      >
+                        <span class="clients-region-option__name" x-text="regionOption.name"></span>
+                        <span class="clients-region-option__count" x-text="regionOption.clientCount"></span>
+                      </button>
+                    </template>
+
+                    <div
+                      class="rounded-xl border border-dashed border-line bg-canvas/40 px-3 py-4 text-center text-sm font-semibold text-ink-muted"
+                      x-show="!(lawyerBoardFilteredRegionOptions || []).length"
+                      x-cloak
+                    >
+                      Регионы не найдены
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                x-data="{
+                  actionButtonClass: 'h-12 w-12 shrink-0 rounded-xl px-0',
+                  actionButtonDisabled: false,
+                  actionButtonTestId: 'lawyers-invite-button',
+                  actionButtonLabel: 'Пригласить юриста',
+                  actionButtonTitle: 'Пригласить юриста',
+                  actionButtonGlyph: '+',
+                  actionButtonGlyphClass: 'text-[1.45rem]',
+                  actionButtonStripTitle: false,
+                  handleActionButtonClick() { openInviteLawyerModal(); }
+                }"
+              >
+                <div data-iku-partial-key="shared-action-button"></div>
+              </div>
+            </div>
+
+            <section class="lawyers-table" aria-label="Список юристов">
+              <div class="lawyers-table__head">
+                <span>ФИО</span>
+                <span>Почта</span>
+                <span>Регионы</span>
+                <span class="text-center">Клиентов</span>
+                <span class="text-center">Подчинённых</span>
+                <span>Статус</span>
+              </div>
+
+              <div class="lawyers-table__body">
+                <template x-for="lawyer in (paginatedLawyersWithStats || [])" :key="lawyer.id">
+                  <article
+                    class="lawyers-table-row lawyers-table-row--interactive"
+                    :class="{ 'lawyers-table-row--highlighted': highlightedLawyerId === lawyer.id }"
+                    :id="'lawyer-card-' + lawyer.id"
+                    data-testid="lawyer-card"
+                    aria-haspopup="dialog"
+                    role="button"
+                    tabindex="0"
+                    @click="openLawyerDetails(lawyer.id)"
+                    @keydown.enter.prevent="openLawyerDetails(lawyer.id)"
+                    @keydown.space.prevent="openLawyerDetails(lawyer.id)"
+                  >
+                    <div class="lawyers-cell lawyers-cell--identity">
+                      <div class="min-w-0">
+                        <strong class="block truncate text-sm font-black text-ink" x-text="lawyer.fullName"></strong>
+                        <span
+                          class="text-[10px] font-black uppercase tracking-label"
+                          :class="lawyer.isRegional ? 'text-brand' : 'text-ink-muted'"
+                          x-text="lawyer.roleLabel"
+                        ></span>
+                      </div>
+                    </div>
+
+                    <div class="lawyers-cell">
+                      <a
+                        class="block truncate text-sm text-ink"
+                        @click.stop
+                        :href="`mailto:${lawyer.email || ''}`"
+                        x-text="lawyer.email || '—'"
+                      ></a>
+                    </div>
+
+                    <div class="lawyers-cell">
+                      <span
+                        class="block truncate text-sm text-ink"
+                        :title="lawyer.managedRegionsLabel || ''"
+                        x-text="lawyer.managedRegionsLabel || '—'"
+                      ></span>
+                    </div>
+
+                    <div class="lawyers-cell text-center">
+                      <span class="text-sm font-black text-ink" x-text="lawyer.clientCount ?? 0"></span>
+                    </div>
+
+                    <div class="lawyers-cell text-center">
+                      <span
+                        class="text-sm font-black"
+                        :class="lawyer.isRegional ? 'text-ink' : 'text-ink-muted'"
+                        x-text="lawyer.isRegional ? (lawyer.subordinateCount ?? 0) : '—'"
+                      ></span>
+                    </div>
+
+                    <div class="lawyers-cell flex items-center justify-center">
+                      <span
+                        class="lawyer-status"
+                        :class="lawyer.invitePending ? 'lawyer-status--invite' : 'lawyer-status--active'"
+                        x-text="lawyer.invitePending ? 'Ожидает' : 'Активен'"
+                      ></span>
+                    </div>
+                  </article>
+                </template>
+
+                <div
+                  class="clients-empty"
+                  x-show="!(filteredLawyersWithStats || []).length"
+                  x-cloak
+                  x-data="{ emptyStateTitle: 'Ничего не найдено', emptyStateDescription: 'Попробуй изменить фильтр или очистить строку поиска.' }"
+                >
+                  <div data-iku-partial-key="shared-empty-state"></div>
+                </div>
+              </div>
+            </section>
+
+            <div class="clients-table__footer" x-show="totalLawyerPages > 1" x-cloak>
+              <div class="clients-pagination">
+                <button
+                  type="button"
+                  class="clients-pagination__button clients-pagination__button--arrow"
+                  :disabled="lawyersPage === 1"
+                  aria-label="Предыдущая страница"
+                  @click="goToPreviousLawyersPage()"
+                >&larr;</button>
+                <span class="clients-pagination__summary" x-text="`${lawyersPage} / ${totalLawyerPages}`"></span>
+                <button
+                  type="button"
+                  class="clients-pagination__button clients-pagination__button--arrow"
+                  :disabled="lawyersPage === totalLawyerPages"
+                  aria-label="Следующая страница"
+                  @click="goToNextLawyersPage()"
+                >&rarr;</button>
+              </div>
+            </div>
+          </div>

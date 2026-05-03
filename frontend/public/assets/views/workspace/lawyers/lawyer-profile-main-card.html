@@ -1,0 +1,102 @@
+<article class="lawyer-profile-card ui-surface-card" x-data="{ isRegionPickerOpen: false, regionSearch: '' }">
+  <div class="lawyer-profile-card__identity">
+    <span class="account-avatar lawyer-profile-card__avatar">
+      <img x-show="activeLawyerDetails?.avatarUrl" x-cloak :src="activeLawyerDetails?.avatarUrl" alt="" class="account-avatar__image" />
+      <span x-show="!activeLawyerDetails?.avatarUrl" x-cloak x-text="(activeLawyerDetails?.fullName || '').charAt(0)"></span>
+    </span>
+
+    <div class="lawyer-profile-card__copy">
+      <h2 data-testid="lawyer-profile-title" x-text="activeLawyerDetails?.fullName"></h2>
+      <div class="lawyer-profile-card__role-row">
+        <span
+          class="lawyer-profile-card__role"
+          :class="activeLawyerDetails?.isRegional ? 'lawyer-profile-card__role--regional' : 'lawyer-profile-card__role--default'"
+          x-text="activeLawyerDetails?.isRegional ? 'Региональный юрист' : 'Юрист'"
+        ></span>
+        <button
+          type="button"
+          class="lawyer-profile-card__role-toggle"
+          data-testid="lawyer-regional-toggle"
+          @click="requestLawyerRegionalStatusChange(activeLawyerDetails?.id, !activeLawyerDetails?.isRegional)"
+          x-text="activeLawyerDetails?.isRegional ? 'Сделать юристом' : 'Сделать региональным'"
+        ></button>
+      </div>
+      <a :href="`mailto:${activeLawyerDetails?.email || ''}`" x-text="activeLawyerDetails?.email || ''"></a>
+    </div>
+  </div>
+
+  <div class="lawyer-profile-card__stats">
+    <article>
+      <strong x-text="activeLawyerDetails?.clientCount || 0"></strong>
+      <span>Клиентов</span>
+    </article>
+    <article>
+      <strong x-text="activeLawyerDetails?.subordinateCount || 0"></strong>
+      <span>В команде</span>
+    </article>
+    <article>
+      <strong x-text="(activeLawyerDetails?.regionNames || []).length || '—'"></strong>
+      <span>Регионов</span>
+    </article>
+  </div>
+
+  <div class="lawyer-profile-card__regions">
+    <div class="lawyer-profile-card__section-head">
+      <span class="clients-map-panel__eyebrow">Регионы</span>
+      <button type="button" class="lawyer-profile-card__edit-button" @click="isRegionPickerOpen = true">Изменить</button>
+    </div>
+
+    <div class="lawyer-profile-card__chips">
+      <template x-for="region in sortedRegionOptions.filter((region) => (activeLawyerDetails?.regionIdents || []).includes(region.ident))" :key="region.ident">
+        <span x-text="region.name"></span>
+      </template>
+      <p x-show="!(activeLawyerDetails?.regionNames || []).length" x-cloak>Регионы пока не выбраны</p>
+    </div>
+
+    <div class="lawyer-profile-assignment-backdrop" x-show="isRegionPickerOpen" x-cloak x-transition.opacity>
+      <section class="lawyer-profile-assignment-modal lawyer-profile-regions-modal" @click.outside="isRegionPickerOpen = false">
+        <header class="lawyer-profile-assignment-modal__header">
+          <div>
+            <span class="clients-map-panel__eyebrow">Регионы юриста</span>
+            <strong x-text="activeLawyerDetails?.fullName"></strong>
+          </div>
+          <button type="button" class="ui-remove-button" aria-label="Закрыть" @click="isRegionPickerOpen = false"></button>
+        </header>
+
+        <div class="lawyer-profile-assignment-modal__search">
+          <input
+            type="search"
+            x-model.debounce.120ms="regionSearch"
+            placeholder="Поиск по регионам..."
+            aria-label="Поиск по регионам"
+          />
+        </div>
+
+        <div class="lawyer-profile-picker">
+          <template
+            x-for="region in sortedRegionOptions.filter((region) => !regionSearch.trim() || region.name.toLowerCase().includes(regionSearch.trim().toLowerCase()))"
+            :key="region.ident"
+          >
+            <button
+              type="button"
+              class="lawyer-profile-picker__row"
+              data-testid="lawyer-region-option"
+              :class="{ 'lawyer-profile-picker__row--active': (activeLawyerDetails?.regionIdents || []).includes(region.ident) }"
+              @click="toggleLawyerRegion(activeLawyerDetails?.id, region.ident)"
+            >
+              <span>
+                <strong x-text="region.name"></strong>
+                <small x-text="(activeLawyerDetails?.regionIdents || []).includes(region.ident) ? 'Выбран' : 'Не выбран'"></small>
+              </span>
+              <b x-text="(activeLawyerDetails?.regionIdents || []).includes(region.ident) ? 'убрать' : 'добавить'"></b>
+            </button>
+          </template>
+
+          <div class="lawyer-profile-panel__empty" x-show="!sortedRegionOptions.filter((region) => !regionSearch.trim() || region.name.toLowerCase().includes(regionSearch.trim().toLowerCase())).length" x-cloak>
+            Регион не найден
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,26 @@
+<div
+  class="client-task-modal-backdrop ui-modal-backdrop"
+  x-show="tasksStore.isClientTaskModalOpen && currentTab === 'lawyers'"
+  x-cloak
+  x-transition.opacity
+  @click.self="closeClientTaskModal()"
+>
+  <section class="client-task-modal ui-modal-shell" data-testid="client-task-modal" role="dialog" aria-modal="true" aria-labelledby="client-task-modal-title">
+    <button type="button" class="account-modal__close" aria-label="Закрыть" title="Закрыть" @click="closeClientTaskModal()">&times;</button>
+
+    <div class="client-task-modal__header ui-modal-header">
+      <div>
+        <p class="account-modal__eyebrow">Задача клиента</p>
+        <h2 id="client-task-modal-title" x-text="typeof clientTaskModalTitle !== 'undefined' ? clientTaskModalTitle : 'Новая задача'"></h2>
+        <span
+          class="client-task-modal__client-name"
+          x-show="typeof clientTaskModalClient !== 'undefined' && clientTaskModalClient?.fullName"
+          x-cloak
+          x-text="typeof clientTaskModalClient !== 'undefined' && clientTaskModalClient?.fullName ? clientTaskModalClient.fullName : ''"
+        ></span>
+      </div>
+    </div>
+
+    <div data-iku-partial-key="shared-task-modal-form"></div>
+  </section>
+</div>
