@@ -35,24 +35,69 @@ IkuCRM помогает юридической команде держать р�
 
 ## Проект в цифрах
 
-| Метрика | Значение |
-| --- | ---: |
-| Файлы в репозитории | 250+ |
-| Строки исходников и конфигурации | 33k+ |
-| Backend-приложения Django | 5 |
-| Playwright e2e/spec файлы | 13 |
-| Python-классы | 150+ |
-| Python-функции | 260+ |
+<div align="center">
+  <table>
+    <tr>
+      <th align="left">Метрика</th>
+      <th align="right">Значение</th>
+    </tr>
+    <tr>
+      <td>Файлы в репозитории</td>
+      <td align="right">250+</td>
+    </tr>
+    <tr>
+      <td>Строки исходников и конфигурации</td>
+      <td align="right">33k+</td>
+    </tr>
+    <tr>
+      <td>Backend-приложения Django</td>
+      <td align="right">5</td>
+    </tr>
+    <tr>
+      <td>Playwright e2e/spec файлы</td>
+      <td align="right">13</td>
+    </tr>
+    <tr>
+      <td>Python-классы</td>
+      <td align="right">150+</td>
+    </tr>
+    <tr>
+      <td>Python-функции</td>
+      <td align="right">260+</td>
+    </tr>
+  </table>
+</div>
 
 ## Стек
 
-| Слой | Технологии |
-| --- | --- |
-| Backend | Django 5.1, Django REST Framework, drf-spectacular |
-| Frontend | Vite 6, Alpine.js, Tailwind CSS |
-| Database | SQLite локально, PostgreSQL для production |
-| Tests | Django tests, Playwright e2e/smoke |
-| Infra | Docker Compose, nginx, Gunicorn |
+<div align="center">
+  <table>
+    <tr>
+      <th align="left">Слой</th>
+      <th align="left">Технологии</th>
+    </tr>
+    <tr>
+      <td>Backend</td>
+      <td>Django 5.1, Django REST Framework, drf-spectacular</td>
+    </tr>
+    <tr>
+      <td>Frontend</td>
+      <td>Vite 6, Alpine.js, Tailwind CSS</td>
+    </tr>
+    <tr>
+      <td>Database</td>
+      <td>SQLite локально, PostgreSQL для production</td>
+    </tr>
+    <tr>
+      <td>Tests</td>
+      <td>Django tests, Playwright e2e/smoke</td>
+    </tr>
+    <tr>
+      <td>Infra</td>
+      <td>Docker Compose, nginx, Gunicorn</td>
+    </tr>
+  </table>
+</div>
 
 ## Структура
 
@@ -81,12 +126,30 @@ IkuCRM/
 
 ## Документация для команды
 
-| Документ | Зачем нужен |
-| --- | --- |
-| [Architecture](docs/ARCHITECTURE.md) | Слои проекта, поток данных и runtime-схема. |
-| [Development and Rollback](docs/DEVELOPMENT_AND_ROLLBACK.md) | Как проверять проект, искать изменения и безопасно откатываться. |
-| [Frontend Source Of Truth](frontend/SOURCE_OF_TRUTH.md) | Какие frontend-файлы являются исходниками. |
-| [Frontend Testing](frontend/TESTING.md) | Frontend-проверки, smoke и Playwright e2e. |
+<div align="center">
+  <table>
+    <tr>
+      <th align="left">Документ</th>
+      <th align="left">Зачем нужен</th>
+    </tr>
+    <tr>
+      <td><a href="docs/ARCHITECTURE.md">Architecture</a></td>
+      <td>Слои проекта, поток данных и runtime-схема.</td>
+    </tr>
+    <tr>
+      <td><a href="docs/DEVELOPMENT_AND_ROLLBACK.md">Development and Rollback</a></td>
+      <td>Как проверять проект, искать изменения и безопасно откатываться.</td>
+    </tr>
+    <tr>
+      <td><a href="frontend/SOURCE_OF_TRUTH.md">Frontend Source Of Truth</a></td>
+      <td>Какие frontend-файлы являются исходниками.</td>
+    </tr>
+    <tr>
+      <td><a href="frontend/TESTING.md">Frontend Testing</a></td>
+      <td>Frontend-проверки, smoke и Playwright e2e.</td>
+    </tr>
+  </table>
+</div>
 
 ## Быстрый запуск
 
