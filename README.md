@@ -1,16 +1,58 @@
-# IkuCRM
+<div align="center">
+  <img src="frontend/public/assets/icons/crm-logo-mark.svg" width="88" alt="IkuCRM logo">
 
-IkuCRM - внутренняя CRM для юридической команды.
+  <h1>IkuCRM</h1>
 
-Проект помогает вести клиентов, юристов, регионы ответственности, документы, задачи, календарь-органайзер и журнал действий.
+  <p>
+    Внутренняя CRM для юридической команды: клиенты, юристы, регионы ответственности,
+    документы, задачи, календарь-органайзер и журнал действий.
+  </p>
+
+  <p>
+    <a href="https://github.com/Nikkri20/IkuCRM/actions/workflows/backend-ci.yml">
+      <img alt="Backend CI" src="https://img.shields.io/github/actions/workflow/status/Nikkri20/IkuCRM/backend-ci.yml?branch=main&label=backend%20ci&style=for-the-badge&color=0fb1bc">
+    </a>
+    <a href="https://github.com/Nikkri20/IkuCRM/actions/workflows/frontend-ci.yml">
+      <img alt="Frontend CI" src="https://img.shields.io/github/actions/workflow/status/Nikkri20/IkuCRM/frontend-ci.yml?branch=main&label=frontend%20ci&style=for-the-badge&color=0fb1bc">
+    </a>
+    <img alt="Project color" src="https://img.shields.io/badge/project%20color-0FB1BC-0fb1bc?style=for-the-badge">
+  </p>
+
+  <p>
+    <img alt="Django" src="https://img.shields.io/badge/Django-5.1-0fb1bc?style=for-the-badge&logo=django&logoColor=white">
+    <img alt="DRF" src="https://img.shields.io/badge/DRF-3.15-0fb1bc?style=for-the-badge">
+    <img alt="Vite" src="https://img.shields.io/badge/Vite-6.3-0fb1bc?style=for-the-badge&logo=vite&logoColor=white">
+    <img alt="Alpine.js" src="https://img.shields.io/badge/Alpine.js-3.15-0fb1bc?style=for-the-badge&logo=alpinedotjs&logoColor=white">
+    <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-3.4-0fb1bc?style=for-the-badge&logo=tailwindcss&logoColor=white">
+    <img alt="Playwright" src="https://img.shields.io/badge/Playwright-e2e-0fb1bc?style=for-the-badge&logo=playwright&logoColor=white">
+    <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-0fb1bc?style=for-the-badge&logo=docker&logoColor=white">
+  </p>
+</div>
+
+## О проекте
+
+IkuCRM помогает юридической команде держать рабочее пространство в одном месте: клиентские карточки, ответственных юристов, документы, задачи, календарь и историю действий. Проект разделен на Django API, frontend-приложение на Vite/Alpine.js и production-инфраструктуру на Docker Compose.
+
+## Проект в цифрах
+
+| Метрика | Значение |
+| --- | ---: |
+| Файлы в репозитории | 250+ |
+| Строки исходников и конфигурации | 33k+ |
+| Backend-приложения Django | 5 |
+| Playwright e2e/spec файлы | 13 |
+| Python-классы | 150+ |
+| Python-функции | 260+ |
 
 ## Стек
 
-- Backend: Django, Django REST Framework, drf-spectacular.
-- Frontend: Vite, Alpine.js, Tailwind CSS.
-- База данных: SQLite для локального запуска, PostgreSQL для production.
-- Тесты: Django tests и Playwright e2e/smoke.
-- Инфраструктура: Docker Compose, nginx, Gunicorn.
+| Слой | Технологии |
+| --- | --- |
+| Backend | Django 5.1, Django REST Framework, drf-spectacular |
+| Frontend | Vite 6, Alpine.js, Tailwind CSS |
+| Database | SQLite локально, PostgreSQL для production |
+| Tests | Django tests, Playwright e2e/smoke |
+| Infra | Docker Compose, nginx, Gunicorn |
 
 ## Структура
 
@@ -39,10 +81,12 @@ IkuCRM/
 
 ## Документация для команды
 
-- [Architecture](docs/ARCHITECTURE.md) - схема слоев проекта.
-- [Development and Rollback](docs/DEVELOPMENT_AND_ROLLBACK.md) - куда идти за изменениями, как проверять проект и как безопасно откатываться.
-- [Frontend Source Of Truth](frontend/SOURCE_OF_TRUTH.md) - какие frontend-файлы являются исходниками.
-- [Frontend Testing](frontend/TESTING.md) - frontend-проверки и Playwright.
+| Документ | Зачем нужен |
+| --- | --- |
+| [Architecture](docs/ARCHITECTURE.md) | Слои проекта, поток данных и runtime-схема. |
+| [Development and Rollback](docs/DEVELOPMENT_AND_ROLLBACK.md) | Как проверять проект, искать изменения и безопасно откатываться. |
+| [Frontend Source Of Truth](frontend/SOURCE_OF_TRUTH.md) | Какие frontend-файлы являются исходниками. |
+| [Frontend Testing](frontend/TESTING.md) | Frontend-проверки, smoke и Playwright e2e. |
 
 ## Быстрый запуск
 
@@ -89,12 +133,17 @@ npm.cmd run dev
 
 ## Тесты
 
+Frontend:
+
 ```powershell
 cd frontend
 npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd run test:smoke
+npm.cmd run test:e2e
 ```
+
+Backend:
 
 ```powershell
 cd backend
